@@ -1,0 +1,189 @@
+/* 首页手帐 */
+.editorial-home {
+  --paper: #faf6ec;
+  --ink: #473d36;
+  --muted: #756658;
+  --line: #e4daca;
+  --glass-fill: #fffdf7;
+  --glass-edge: #eae0cf;
+  --glass-shadow: 0 8px 24px #71563b0c, 0 2px 3px #71563b09;
+  color: var(--ink);
+  background: radial-gradient(#94785824 .75px, transparent 1px) 0 0 / 16px 16px var(--paper);
+}
+.editorial-home::before {
+  background: radial-gradient(ellipse at 92% 18%, #c6d9d457, transparent 48%),
+              radial-gradient(ellipse at 5% 46%, #f8d1b14d, transparent 50%);
+}
+.opening h1 {
+  display: flex;
+  align-items: center;
+  gap: .22em;
+  letter-spacing: .02em;
+  font-size: clamp(28px, min(8.2vw, 4vw + 17px), 56px);
+}
+.opening h1 span, #days-heading, #story-heading {
+  width: fit-content;
+  background: linear-gradient(177deg, transparent 66%, #f4d69f99 67% 86%, transparent 87%);
+}
+.camellia { width: 1.18em; flex: none; transform-origin: 48% 74%; }
+.opening .new-year, .editorial-home .day-card {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.opening .new-year {
+  border-radius: 16px;
+  outline: 1px dashed #dbcbb7;
+  outline-offset: -9px;
+}
+.opening #new-year-days { color: #b45241; }
+.opening .event-link, .timeline-toggle, .editorial-home .blessing-button {
+  background: #edf0e4;
+  color: #485a43;
+  border-color: #d2dcc6;
+  box-shadow: none;
+}
+.opening .event-link:hover, .timeline-toggle:hover, .editorial-home .blessing-button:hover {
+  background: #e1e8d6;
+}
+.editorial-home .garden-circle { background: #ebeada; }
+.snapshot {
+  position: relative;
+  justify-self: center;
+  width: min(96%, 430px);
+  padding: 2.4% 2.4% 5%;
+  background: white;
+  transform: rotate(2.4deg);
+  box-shadow: 0 6px 18px #5e493326, 0 1px 3px #5e493320;
+}
+.snapshot img { display: block; width: 100%; height: auto; }
+.snapshot::after {
+  content: "";
+  position: absolute;
+  width: 35%;
+  height: 8%;
+  left: 32%;
+  top: -3%;
+  transform: rotate(-6deg);
+  background: repeating-linear-gradient(45deg,#aaba96ce 0 6px,#cdd5b6dc 6px 12px);
+}
+.sparks { position: absolute; inset: 4%; pointer-events: none; }
+.sparks i {
+  position: absolute;
+  top: 19%;
+  left: 12%;
+  width: 5%;
+  aspect-ratio: 1;
+  background: #fff7cc;
+  clip-path: polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);
+}
+.sparks i:nth-child(2) { top: 8%; left: 57%; width: 3%; animation-delay: -1.6s; }
+.sparks i:nth-child(3) { top: 31%; left: 83%; width: 6%; animation-delay: -2.8s; }
+.sparks i:nth-child(4) { top: 39%; left: 35%; width: 3%; animation-delay: -.8s; }
+@media (max-width: 700px) {
+  .snapshot { grid-row: 1; width: min(92%, 360px); margin-top: 12px; }
+  .opening .new-year-copy { padding: 0 4px 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sparks i { animation: twinkle 4s ease-in-out infinite; }
+  .camellia { animation: bloom 1.3s ease-out; }
+  .event-link-arrow { transition: transform .25s; }
+  .event-link:hover .event-link-arrow { transform: translate(2px,-2px); }
+}
+@keyframes twinkle {
+  0%, 65%, 100% { opacity: .12; transform: scale(.45); }
+  32% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes bloom {
+  from { transform: rotate(-24deg) scale(.7); }
+  55% { transform: rotate(9deg); }
+}
+
+/* 活动与纪念信 */
+.editorial-home:is(.events-page, .journal-document) { font-family: var(--body); }
+.events-page .site-header { border-bottom: 1px dashed #cfbfa9; }
+.events-page .site-header nav a:is([aria-current], :hover),
+.events-page .event-status, .events-page :is(.birthday-replay, .gift-button, .locked-card a) {
+  color: #485a43;
+  background: #edf0e4;
+  border-color: #d2dcc6;
+}
+.events-page :is(.birthday-replay, .gift-button, .locked-card a):hover { background: #e1e8d6; }
+.events-page .event-link { color: #53654b; gap: 9px; border-color: #bbc6a7; }
+.events-page :is(.archive-heading, .events-title), .journal-document h1, .locked-card h1 {
+  width: fit-content;
+  font-weight: 500;
+  letter-spacing: .02em;
+  line-height: 1.3;
+  background: linear-gradient(177deg, transparent 66%, #f4d69f99 67% 86%, transparent 87%);
+}
+.events-page :is(.archive-heading, .events-title) { font-size: clamp(24px, 7.4vw, 46px); }
+.events-page :is(.archive-heading, .events-title)::after, .journal-document h1::after {
+  content: "";
+  display: inline-block;
+  width: 1.1em;
+  height: .94em;
+  vertical-align: -.08em;
+  margin-left: .2em;
+  background: url("/assets/journal-flower.svg") center / contain no-repeat;
+}
+.events-page :is(.event-card, .birthday-letter, .locked-card, .christmas-card, .gift-message),
+.journal-document main {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  border-radius: 16px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.events-page :is(.birthday-letter, .locked-card, .christmas-card, .gift-message),
+.journal-document main {
+  outline: 1px dashed #dbcbb7;
+  outline-offset: -9px;
+}
+.events-page .event-card > img { border-radius: 7px; }
+.events-page .event-card-body h2, .christmas-main h1 { letter-spacing: .01em; }
+.events-page .christmas-lock { background-color: #faf6ecbd; color: var(--ink); }
+.events-page .lock-icon { background: #fffaf0; border-color: var(--line); }
+.events-page .christmas-lock strong { color: var(--ink); }
+.events-page .christmas-lock > span:last-child { color: #665744; }
+.events-page .snapshot img { max-width: none; border-radius: 0; }
+.birthday-page .birthday-letter { padding: clamp(32px, 4.5vw, 60px); }
+.birthday-page .birthday-age-number {
+  font: 500 clamp(80px, 9vw, 114px)/1.1 var(--body);
+  color: #b45241;
+  letter-spacing: .015em;
+  text-shadow: none;
+  transform: none;
+}
+.birthday-page :is(.birthday-name,.birthday-title-wish,.birthday-age-unit) {
+  font-family: var(--body);
+  color: var(--ink);
+  letter-spacing: .05em;
+  font-weight: 500;
+}
+.birthday-page .birthday-replay { font: 14px var(--body); min-height: 44px; }
+.birthday-page .archive-footer p { font-size: clamp(15px, 2vw, 19px); }
+@media (max-width: 700px) {
+  .birthday-page .birthday-letter { grid-template-columns: minmax(0,1fr); padding: 20px; text-align: center; gap: 22px; }
+  .birthday-page .birthday-title { align-items: center; }
+  .birthday-page .snapshot { max-width: 280px; }
+  .birthday-page .archive-footer { text-align: center; }
+  .birthday-page .archive-heading { margin-top: 22px; }
+  .birthday-page .birthday-replay { margin-top: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .events-page :is(.archive-heading,.events-title)::after, .journal-document h1::after { animation: bloom 1.3s ease-out; }
+  .birthday-age::after { animation: twinkle 4s ease-in-out infinite; }
+  .events-page .event-card:hover { box-shadow: 0 10px 24px #71563b21; }
+}
+
+/* 声明页保留窄栏阅读宽度 */
+.journal-document { padding: clamp(16px,5vw,60px) 14px; min-height: 100vh; box-sizing: border-box; }
+.journal-document main { margin: auto; padding: clamp(24px,5vw,54px); overflow-wrap: anywhere; }
+.journal-document h1 { font-size: clamp(24px,4vw,36px); margin-block: 24px; }
+.journal-document h2 { color: #805143; font-weight: 500; }
+.journal-document a { color: #486043; text-underline-offset: .24em; }
+.journal-document .date { color: var(--muted); }

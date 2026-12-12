@@ -1,0 +1,49 @@
+.site-header nav a[aria-current="page"]{color:var(--ink);border-bottom:1px solid #98a98c}
+.new-year{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px;margin-block:30px 22px;padding:30px 34px;border:1px solid #e1e5d9;border-radius:22px;background:#eff2e9;overflow:hidden}
+.new-year-copy{padding:10px 0 10px 6px}.event-eyebrow{font-size:11px;letter-spacing:3px;color:#81907a;margin-bottom:24px}.new-year h2{font-size:30px;letter-spacing:2px;margin-bottom:20px}.new-year-count{display:flex;align-items:baseline;gap:13px;white-space:nowrap}.countdown-prefix{font-family:var(--display);font-size:21px;color:#73816c}.countdown-unit{display:inline-flex;align-items:baseline;gap:3px}.countdown-unit strong{display:inline-block;min-width:1.15em;font-family:Georgia,serif;font-size:58px;line-height:1.2;font-weight:400;color:#9a7968;font-variant-numeric:tabular-nums;letter-spacing:-3px;transform-origin:center bottom}#new-year-days{font-size:92px}.countdown-unit small{font-family:var(--display);font-size:17px;color:#73816c}.countdown-unit strong.is-ticking{animation:countdown-tick .32s ease-out}@keyframes countdown-tick{0%{opacity:.15;transform:translateY(-.3em)}100%{opacity:1;transform:translateY(0)}}.event-note{font-family:var(--display);font-size:18px;color:#7b8576;margin-top:20px}.event-date{display:block;font-size:11px;color:#89917f;letter-spacing:1px;margin-top:12px}.event-link{display:inline-flex;align-items:center;gap:25px;font-size:12px;color:#60735a;margin-top:28px;padding-bottom:5px;border-bottom:1px solid #bec9b3}.event-link:hover{color:#9a7968}.new-year>img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:16px}
+.events-main{padding-block:54px 80px}.events-title{display:block;width:auto;font-size:43px;letter-spacing:3px;margin-bottom:14px}.events-intro{color:var(--muted);font-family:var(--display);font-size:19px;margin-bottom:38px}.events-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}.event-card{display:block;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#f5f5ee;transition:transform .2s ease}.event-card:hover{transform:translateY(-3px)}.event-card img{display:block;width:100%;height:clamp(260px,26vw,330px);object-fit:cover;object-position:center}.event-card-body{padding:25px 28px 28px}.event-card-body h2{margin:12px 0 10px;font-size:26px}.event-card-body p{color:var(--muted);font-size:13px}.event-status{font-size:11px;letter-spacing:2px;color:#869575}.event-card time{display:block;color:#929a89;font-size:11px;margin-top:20px}.archive-heading{display:block;width:auto;font-size:30px;margin-top:35px}.archive-date{color:var(--muted);font-size:12px;margin-top:12px}.birthday-letter{margin-bottom:24px!important}.archive-footer{padding-bottom:60px}.archive-footer p{font-family:var(--display);color:var(--muted);font-size:20px;margin-top:28px}
+@media(max-width:700px){.new-year{grid-template-columns:1fr;gap:24px;padding:26px;margin-top:22px}.new-year-copy{padding:0}.new-year h2{font-size:27px}.new-year-count strong{font-size:76px}.new-year>img{max-width:440px;justify-self:center}.event-eyebrow{margin-bottom:18px}.event-note{font-size:17px}.events-grid{grid-template-columns:1fr}.events-title{font-size:34px;text-align:left}.events-main{padding-block:34px 50px}.archive-heading{font-size:27px}.site-header nav{gap:20px}.brand{letter-spacing:0}.event-card-body{padding:22px}.new-year .event-link{margin-top:20px}}
+@media(max-width:600px){
+  .site-header{height:auto;min-height:64px;gap:12px}
+  .site-header nav{gap:16px;flex-shrink:0;font-size:13px}
+  .site-header nav a{display:flex;align-items:center;min-height:44px;padding:8px 0}
+  .brand{font-size:13px;white-space:nowrap}
+  .new-year{gap:18px;margin-block:18px 12px;padding:20px;border-radius:18px}
+  .new-year h2{font-size:clamp(22px,6vw,27px);margin-bottom:8px;letter-spacing:1px}
+  .new-year-count{gap:10px}
+  .countdown-prefix{font-size:18px}
+  .new-year-count{gap:8px;flex-wrap:wrap}
+  .countdown-unit strong{font-size:clamp(32px,10vw,42px)}
+  #new-year-days{font-size:clamp(56px,17vw,72px)}
+  .countdown-unit small{font-size:15px}
+  .new-year .event-link{min-height:44px;margin-top:8px;padding:10px 0 6px;font-size:13px}
+  .new-year>img{border-radius:12px}
+  .events-main{padding-block:28px 48px}
+  .events-intro{margin-bottom:24px;font-size:17px}
+  .events-grid{gap:18px}
+  .event-card img{height:auto;aspect-ratio:4/3}
+  .event-card-body h2{font-size:23px}
+  .event-card-body p{font-size:14px}
+  .event-card time{font-size:12px;margin-top:14px}
+  .archive-heading{font-size:25px}
+  .birthday-letter{margin-top:22px}
+  .birthday-replay{min-height:44px;font-size:13px}
+}
+@media(max-width:360px){.site-header nav{gap:12px}.brand{font-size:12px}.new-year{padding:16px}.countdown-prefix{font-size:16px}.countdown-unit strong{font-size:29px}#new-year-days{font-size:54px}}
+
+.new-year .new-year-count{display:grid;gap:2px}
+.countdown-row{display:flex;align-items:baseline;gap:13px}
+.countdown-clock .countdown-unit strong{font-size:48px;letter-spacing:-1px}
+@media(max-width:600px){
+  .countdown-row{gap:10px}
+  .countdown-clock .countdown-unit strong{font-size:clamp(29px,9vw,40px)}
+}
+.christmas-card-art{position:relative;display:grid;place-items:center;height:clamp(260px,26vw,330px);overflow:hidden;background:radial-gradient(ellipse at 50% 85%,#e3e8d9,#f3f3e9 70%)}.christmas-tree{position:relative;z-index:1;font-size:130px;filter:drop-shadow(0 8px 8px #69765b30)}.christmas-gift{position:absolute;z-index:2;right:26%;bottom:18%;font-size:45px}.christmas-star{position:absolute;top:18%;left:50%;color:#b8a273;font-size:28px}.christmas-snow{position:absolute;color:#fff;font-size:26px}.snow-one{top:25%;left:24%}.snow-two{right:23%;top:36%}
+
+.christmas-event { position: relative; }
+.christmas-lock { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: inherit; background: rgba(245,246,248,.72); color: #202124; text-align: center; }
+.christmas-lock strong { font-size: 20px; font-weight: 600; }
+.christmas-lock > span:last-child { color: #5f6268; font-size: 13px; }
+.lock-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 6px; border: 1px solid #fff; border-radius: 50%; background: #fff; font-size: 24px; }
+.christmas-event:not(.is-locked) .christmas-lock { display: none; }
+@supports (backdrop-filter: blur(1px)) { .christmas-lock { backdrop-filter: blur(8px); } }

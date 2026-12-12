@@ -1,0 +1,57 @@
+.blessing-action:not([hidden]) {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.blessing-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid #e3c8bf;
+  border-radius: 999px;
+  background: #f4e9e4;
+  color: #764f47;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.blessing-button:hover { background: #f0ded7; }
+.blessing-button:disabled { cursor: wait; opacity: .7; }
+.blessing-feedback:not(.sr-only) { margin-top: 6px; color: #764f47; font-size: 12px; }
+.blessing-button > :first-child { color: #a75f57; }
+.blessing-sparks { position: absolute; inset: 0; pointer-events: none; }
+.blessing-sparks > span {
+  position: absolute;
+  left: var(--start);
+  top: 4px;
+  color: #a75f57;
+  opacity: 0;
+  animation: blessing-float 750ms ease-out both;
+}
+.blessing-sparks > :nth-child(1) { --start: 12%; --drift: -19px; }
+.blessing-sparks > :nth-child(2) { --start: 32%; --drift: -11px; }
+.blessing-sparks > :nth-child(3) { --start: 51%; --drift: 1px; }
+.blessing-sparks > :nth-child(4) { --start: 69%; --drift: 13px; }
+.blessing-sparks > :nth-child(5) { --start: 88%; --drift: 20px; }
+.blessing-sparks > :nth-child(even) { color: #829274; animation-delay: 65ms; }
+
+@keyframes blessing-float {
+  15% { opacity: .9; }
+  100% { transform: translate(var(--drift), -48px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blessing-sparks { display: none; }
+}
+
+.blessing-recent { list-style: none; padding: 0; margin: 12px 0 0; width: min(280px, 80vw); color: #764f47; font-size: 12px; }
+.blessing-recent:empty { display: none; }
+.blessing-recent li { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; text-align: left; }
+.blessing-recent li span:last-child { color: #897c78; white-space: nowrap; }

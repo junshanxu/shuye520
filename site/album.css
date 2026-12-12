@@ -1,0 +1,106 @@
+.timeline .album-group { grid-column: 1 / -1; width: 100%; margin-top: -12px; }
+.album-group summary { cursor: pointer; color: #607453; font-size: 13px; padding: 8px 0; }
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; padding: 5px 0 14px; }
+.album-grid button { padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #e6ebe0; cursor: pointer; aspect-ratio: 1; }
+.album-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pswp__photo-caption { position: absolute; z-index: 20; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(90%, 760px); color: white; font-size: 13px; line-height: 1.6; text-align: center; text-shadow: 0 1px 4px #000; pointer-events: none; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .album-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.album-group summary { display: inline-flex; align-items: center; gap: 7px; list-style: none; }
+.album-group summary::-webkit-details-marker { display: none; }
+.album-group summary::before { content: ""; width: 19px; height: 19px; flex: none; background: url("/assets/photo-album.svg") center / contain no-repeat; }
+
+.icp-footer .footer-icon { display: inline-block; width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+
+.album-grid button { position: relative; }
+.photo-views { position: absolute; right: 4px; bottom: 4px; padding: 2px 6px; border-radius: 999px; background: #202124b8; color: #fff; font-size: 10px; line-height: 1.4; }
+.album-grid img, .pswp img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
+
+/* 旅行路线：每站绘制通往下一站的一段曲线。 */
+#main > #story:first-child { border:0; padding:clamp(22px,3vw,40px) 0 0; }
+#story + .opening { padding-top:clamp(24px,3vw,40px); }
+#story #story-heading {
+  float:left; margin:0 14px 0 0; font-size:clamp(20px,2.4vw,28px); line-height:44px;
+}
+#story .timeline-toggle { margin:0; padding:6px 12px; min-height:36px; gap:5px; }
+#story .timeline-details { padding-top:4px; min-height:44px; }
+.trip-nav:not([hidden]) { display:flex; align-items:center; gap:10px; float:right; margin-top:-40px; }
+.trip-nav button {
+  width:44px; height:44px; border-radius:50%; border:1px solid #d8cdbc;
+  color:#624e44; background:#fffdf7; font:20px/1 var(--body); cursor:pointer;
+}
+.trip-nav button:disabled { opacity:.4; cursor:default; }
+.trip-position { font-size:12px; font-variant-numeric:tabular-nums; color:#715f53; }
+#trip-track {
+  --size:84px; --bend:98px; --edge:10px;
+  position:relative; clear:both; display:flex; isolation:isolate;
+  padding:0; margin:12px 0 0; overflow-x:auto; overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory; scrollbar-width:none; -ms-overflow-style:none;
+  cursor:grab;
+}
+#trip-track::-webkit-scrollbar { display:none; }
+#trip-track:active { cursor:grabbing; }
+#trip-track li {
+  --y:var(--edge);
+  position:relative; flex:0 0 calc(100% / 7); min-width:0; height:calc(var(--size) + var(--bend) + 2 * var(--edge));
+  display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:calc(var(--size) + var(--edge) + 10px) 0 0; border:0; scroll-snap-align:start;
+}
+#trip-track li:nth-child(even) {
+  --y:calc(var(--edge) + var(--bend));
+  justify-content:flex-end; padding:0 0 calc(var(--size) + var(--edge) + 10px);
+}
+#trip-track li::before {
+  content:""; position:absolute; left:50%; top:calc(var(--edge) + var(--size) / 2);
+  width:100%; height:var(--bend); z-index:-1; pointer-events:none;
+  background:url('/assets/trip-bend.svg') center / 100% 100% no-repeat;
+}
+#trip-track li:nth-child(even)::before { transform:scaleY(-1); }
+#trip-track li:last-child::before { content:none; }
+#trip-track li:last-child { scroll-snap-align:end; }
+#trip-track .timeline-dot {
+  top:calc(var(--y) + var(--size) / 2 - 6px); left:calc(50% - 6px);
+  width:12px; height:12px; background:#98aa90; border:2px solid ivory; box-shadow:0 0 0 1px #85937c;
+}
+#trip-track time { color:#756453; font-size:12px; line-height:18px; }
+#trip-track h3 { order:-1; font-size:16px; line-height:22px; letter-spacing:.04em; font-weight:550; }
+#trip-track .timeline-sticker, #trip-track li:first-child::after, .trip-cover {
+  position:absolute; top:var(--y); left:calc(50% - var(--size) / 2); width:var(--size); height:var(--size);
+}
+#trip-track .timeline-sticker { height:auto; margin-top:8px; }
+#trip-track li:first-child::after {
+  content:""; background:url('/assets/douni-stickers-fast-20261210.63fc9129d93d199d.webp') 0 0 / 500% 272.923% no-repeat;
+  height:auto; aspect-ratio:354.8/325; filter:saturate(.65);
+}
+.trip-cover {
+  cursor:pointer; padding:4px; background:#fffdf8; border:1px solid #d5c2aa; border-radius:50%;
+  box-shadow:0 3px 0 #d9c7ae,0 5px 10px #55432e14;
+}
+.trip-cover img { width:100%; height:100%; display:block; border-radius:50%; object-fit:cover; -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; }
+.trip-cover[aria-expanded="true"], .trip-cover:focus-visible { outline:2px solid #b47c70; outline-offset:3px; }
+.trip-cover[aria-expanded="true"] span { background:#955953; }
+@media(prefers-reduced-motion:no-preference) {
+  #trip-track { scroll-behavior:smooth; }
+  .trip-cover { transition:transform .2s; }
+  .trip-cover:hover { transform:rotate(-5deg) scale(1.04); }
+}
+#trip-photos { padding:16px; margin-top:12px; background:#fffcf6; border:1px solid var(--line); border-radius:18px; }
+#trip-photos h3 { font-size:17px; margin:0 0 10px; }
+#trip-photos .album-grid { grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr)); padding-bottom:0; }
+
+@media(max-width:1130px) { #trip-track li { flex-basis:calc(100% / 6); } }
+@media(max-width:970px) { #trip-track li { flex-basis:20%; } }
+@media(max-width:820px) { #trip-track li { flex-basis:25%; } }
+@media(max-width:700px) {
+  #trip-track { --size:68px; --bend:84px; margin-top:6px; }
+  #trip-track li { flex-basis:20%; }
+  #trip-track h3 { font-size:14px; }
+  #trip-track time { font-size:11px; }
+  #trip-photos { padding:12px; }
+  #trip-photos .album-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:610px) { #trip-track li { flex-basis:25%; } }
+@media(max-width:480px) { #trip-track li { flex-basis:calc(100% / 3); } }
+@media(max-width:385px) {
+  .trip-position { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
