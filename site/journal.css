@@ -187,3 +187,6 @@
 .journal-document h2 { color: #805143; font-weight: 500; }
 .journal-document a { color: #486043; text-underline-offset: .24em; }
 .journal-document .date { color: var(--muted); }
+
+.opening h1 > span { min-width: 0; }
+.opening h1 .title-phrase { display: inline-block; background: none; }
