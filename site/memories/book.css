@@ -11,6 +11,9 @@
   background: linear-gradient(177deg, transparent 66%, #f4d69f99 67% 86%, transparent 87%);
 }
 .book header .douni { width: 78px; transform: rotate(6deg); }
+.book-intro { margin-bottom: 16px; color: var(--muted); line-height: 1.85; }
+.book-intro a { color: #485e41; text-decoration: underline; text-underline-offset: 4px; }
+.days time { padding-right: 66px; }
 .book nav { display: flex; gap: 26px; border-bottom: 1px dashed #cbbda9; }
 .book nav a { padding: 10px 2px; font-size: 16px; color: var(--muted); border-bottom: 3px solid transparent; }
 .book nav a[aria-current] { color: #485e41; font-weight: 600; border-color: #829774; }

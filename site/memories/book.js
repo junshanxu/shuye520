@@ -12,13 +12,16 @@ function fillDay(section, photos) {
   section.hidden = !items.length;
   if (!items.length) return;
 
-  const time = document.createElement('time');
-  time.dateTime = date;
-  time.textContent = date.replaceAll('-', '.');
+  if (!section.querySelector('time')) {
+    const time = document.createElement('time');
+    time.dateTime = date;
+    time.textContent = date.replaceAll('-', '.');
+    section.prepend(time);
+  }
   const grid = document.createElement('div');
   grid.className = 'album-grid';
   items.forEach((photo, index) => grid.append(photoButton(items, index)));
-  section.prepend(grid, time);
+  section.prepend(grid);
 }
 
 function fillMonths(photos) {
