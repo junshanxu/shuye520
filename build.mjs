@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 
 const origin = 'https://shuye520.space';
 const base = '/shuye520/';
-const pages = ['', 'events/', 'events/birthday-2026/', 'statements/', 'privacy/', 'open-source/'];
+const pages = ['', 'memories/', 'events/', 'events/birthday-2026/', 'statements/', 'privacy/', 'open-source/'];
 
 function download(path) {
   return execFileSync('curl', ['-fsS', '--max-time', '25', '--retry', '3', origin + path], {

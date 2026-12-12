@@ -22,6 +22,12 @@
 #story #story-heading {
   float:left; margin:0 14px 0 0; font-size:clamp(20px,2.4vw,28px); line-height:44px;
 }
+.book-link {
+  display:inline-flex; align-items:center; gap:7px; min-height:44px;
+  color:#506648; font-weight:550; padding-inline:6px;
+}
+.book-link span { font-size:18px; }
+.book-link:hover { text-decoration:underline; text-underline-offset:5px; }
 #story .timeline-toggle { margin:0; padding:6px 12px; min-height:36px; gap:5px; }
 #story .timeline-details { padding-top:4px; min-height:44px; }
 .trip-nav:not([hidden]) { display:flex; align-items:center; gap:10px; float:right; margin-top:-40px; }
