@@ -34,7 +34,7 @@ async function recordPhotoView(photo) {
     console.error('照片浏览次数记录失败', error);
   }
 }
-const provinces = { 日照: '山东', 上饶: '江西', 郑州: '河南', 衢州: '浙江', 杭州: '浙江', 婺源: '江西', 义乌: '浙江' };
+const provinces = { 日照: '山东', 上饶: '江西', 郑州: '河南', 开封: '河南', 衢州: '浙江', 杭州: '浙江', 婺源: '江西', 义乌: '浙江' };
 
 function normalDate(value) {
   const [year, month, day] = value.split('.');
@@ -158,7 +158,7 @@ async function loadTimeline() {
   loaded = true;
   statusLine.textContent = '正在翻开相册…';
   try {
-    const response = await fetch('https://shuye520.space/album/photos.json');
+    const response = await fetch('https://shuye520.space/album/photos.json?v=20261213-trips');
     if (!response.ok) throw new Error('照片数据加载失败');
     const photos = await response.json();
     void loadCounts();
