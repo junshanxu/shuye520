@@ -24,7 +24,8 @@
 }
 .book-link {
   display:inline-flex; align-items:center; gap:7px; min-height:44px;
-  color:#506648; font-weight:550; padding-inline:6px;
+  color:#485a43; font-weight:550; padding:0 14px;
+  background:#edf0e4; border:1px solid #d2dcc6; border-radius:999px;
 }
 .book-link span { font-size:18px; }
 .book-link:hover { text-decoration:underline; text-underline-offset:5px; }
