@@ -149,6 +149,7 @@
   border-radius: 20px;
 }
 .photo-unlock::backdrop { background: #34271e85; }
+.photo-unlock .turnstile-check { display: flex; justify-content: center; min-height: 65px; margin: 10px auto 4px; }
 .photo-unlock label { display: block; margin-top: 12px; font-size: 17px; }
 .photo-unlock input {
   display: block;

@@ -1,6 +1,22 @@
 const photoCounts = new Map();
 const photoBadges = new Map();
 const origin = location.hostname === 'junshanxu.github.io' ? 'https://shuye520.space' : location.origin;
+const turnstileSiteKey = '0x4AAAAAAGlclp5zlCfkv98O';
+let turnstileScript;
+
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  turnstileScript ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile unavailable'));
+    script.onerror = () => reject(new Error('Turnstile failed to load'));
+    document.head.append(script);
+  });
+  return turnstileScript;
+}
 
 export function resetBadges() {
   photoBadges.clear();
@@ -121,6 +137,16 @@ async function loadCounts() {
 }
 
 function unlockPhoto(photo, button) {
+  if (location.hostname === 'junshanxu.github.io') {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'photo-unlock';
+    dialog.innerHTML = '<p>为保护这张照片，请在主站完成安全验证。</p><a href="https://shuye520.space/memories/">打开主站相册</a><button type="button">关闭</button>';
+    dialog.querySelector('button').onclick = () => dialog.close();
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+    return;
+  }
   const dialog = document.createElement('dialog');
   dialog.className = 'photo-unlock';
   dialog.setAttribute('aria-label', '解锁照片');
@@ -131,6 +157,7 @@ function unlockPhoto(photo, button) {
         <input type="password" inputmode="numeric" autocomplete="off" autofocus
                required pattern="[0-9]{4}" maxlength="4" placeholder="4 位数字">
       </label>
+      <div class="turnstile-check" aria-label="安全验证"></div>
       <p role="status"></p>
       <button type="button">取消</button>
       <button type="submit">解锁</button>
@@ -139,6 +166,9 @@ function unlockPhoto(photo, button) {
   const submit = dialog.querySelector('[type=submit]');
   const status = dialog.querySelector('[role=status]');
   const controller = new AbortController();
+  let turnstile;
+  let widgetId;
+  let challengeToken = '';
   dialog.querySelector('[type=button]').onclick = () => dialog.close();
   dialog.onclose = () => {
     controller.abort();
@@ -148,18 +178,29 @@ function unlockPhoto(photo, button) {
   dialog.querySelector('form').onsubmit = async event => {
     event.preventDefault();
     if (submit.disabled) return;
+    if (!challengeToken) {
+      status.textContent = '请先完成安全验证';
+      return;
+    }
     submit.disabled = true;
     status.textContent = '正在解锁…';
     try {
       const response = await fetch(`${origin}/api/locked-photo`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ photo: photo.large, pin: input.value }),
+        body: JSON.stringify({ photo: photo.large, pin: input.value, 'cf-turnstile-response': challengeToken }),
         signal: controller.signal,
         cache: 'no-store'
       });
       if (response.status === 403 || response.status === 429) {
-        status.textContent = response.status === 403 ? '密码不正确，请重试' : '尝试次数过多，请 5 分钟后再试';
+        const result = await response.json().catch(() => ({}));
+        if (result.error === 'challenge_failed') {
+          challengeToken = '';
+          if (turnstile && widgetId !== undefined) turnstile.reset(widgetId);
+          status.textContent = '安全验证未通过，请重试';
+        } else {
+          status.textContent = response.status === 403 ? '密码不正确，请重试' : '尝试次数过多，请 5 分钟后再试';
+        }
         input.value = '';
         input.focus();
         return;
@@ -180,6 +221,20 @@ function unlockPhoto(photo, button) {
   };
   document.body.append(dialog);
   dialog.showModal();
+  loadTurnstile().then(api => {
+    if (!dialog.open) return;
+    turnstile = api;
+    widgetId = api.render(dialog.querySelector('.turnstile-check'), {
+      sitekey: turnstileSiteKey,
+      action: 'locked_photo',
+      theme: 'light',
+      callback: token => { challengeToken = token; status.textContent = ''; },
+      'expired-callback': () => { challengeToken = ''; },
+      'error-callback': () => { challengeToken = ''; status.textContent = '安全验证加载失败，请刷新后重试'; }
+    });
+  }).catch(() => {
+    if (dialog.open) status.textContent = '安全验证暂时不可用，请刷新后重试';
+  });
 }
 
 export function photoButton(items, index) {
