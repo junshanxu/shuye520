@@ -41,7 +41,7 @@ function normalDate(value) {
 }
 
 export async function loadPhotos() {
-  const response = await fetch(`${origin}/album/photos.json?v=20261213-book`);
+  const response = await fetch(`${origin}/album/photos.json?v=20261213-lock`);
   if (!response.ok) throw new Error('照片数据加载失败');
   const photos = await response.json();
   void loadCounts();
@@ -49,8 +49,8 @@ export async function loadPhotos() {
   return photos.map(photo => ({
     ...photo,
     date: normalDate(photo.date),
-    preview: new URL(photo.thumb, origin).href,
-    imageUrl: new URL(photo.large, origin).href
+    preview: photo.locked ? null : new URL(photo.thumb, origin).href,
+    imageUrl: photo.locked ? null : new URL(photo.large, origin).href
   }));
 }
 
@@ -104,7 +104,7 @@ async function showPhoto(items, index, button) {
     viewer.init();
   } catch (error) {
     console.error(error);
-    window.location.href = items[index].imageUrl;
+    if (!items[index].locked) window.location.href = items[index].imageUrl;
   }
 }
 
@@ -120,10 +120,79 @@ async function loadCounts() {
   }
 }
 
+function unlockPhoto(photo, button) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'photo-unlock';
+  dialog.setAttribute('aria-label', '解锁照片');
+  dialog.innerHTML = `
+    <form>
+      <span class="douni douni-shy" aria-hidden="true"></span>
+      <label>输入密码查看照片
+        <input type="password" inputmode="numeric" autocomplete="off" autofocus
+               required pattern="[0-9]{4}" maxlength="4" placeholder="4 位数字">
+      </label>
+      <p role="status"></p>
+      <button type="button">取消</button>
+      <button type="submit">解锁</button>
+    </form>`;
+  const input = dialog.querySelector('input');
+  const submit = dialog.querySelector('[type=submit]');
+  const status = dialog.querySelector('[role=status]');
+  const controller = new AbortController();
+  dialog.querySelector('[type=button]').onclick = () => dialog.close();
+  dialog.onclose = () => {
+    controller.abort();
+    input.value = '';
+    dialog.remove();
+  };
+  dialog.querySelector('form').onsubmit = async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    status.textContent = '正在解锁…';
+    try {
+      const response = await fetch(`${origin}/api/locked-photo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ photo: photo.large, pin: input.value }),
+        signal: controller.signal,
+        cache: 'no-store'
+      });
+      if (response.status === 403 || response.status === 429) {
+        status.textContent = response.status === 403 ? '密码不正确，请重试' : '尝试次数过多，请 5 分钟后再试';
+        input.value = '';
+        input.focus();
+        return;
+      }
+      if (!response.ok || response.headers.get('content-type') !== 'image/jpeg') throw new Error();
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (!dialog.open) return;
+        dialog.close();
+        showPhoto([{ ...photo, imageUrl: reader.result }], 0, button);
+      };
+      reader.readAsDataURL(await response.blob());
+    } catch {
+      status.textContent = '照片加载失败，请重试';
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 export function photoButton(items, index) {
   const photo = items[index];
   const button = document.createElement('button');
   button.type = 'button';
+  if (photo.locked) {
+    button.className = 'locked-photo';
+    button.setAttribute('aria-label', `${photo.date} 照片已锁定，点击输入密码`);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.onclick = () => unlockPhoto(photo, button);
+    return button;
+  }
   button.setAttribute('aria-label', `查看${photo.city || ''} ${photo.date}，第 ${index + 1} 张照片`);
   const image = document.createElement('img');
   image.src = photo.preview;
@@ -137,6 +206,9 @@ export function photoButton(items, index) {
   if (!photoBadges.has(photo.large)) photoBadges.set(photo.large, []);
   photoBadges.get(photo.large).push(badge);
   button.append(image, badge);
-  button.addEventListener('click', () => showPhoto(items, index, button));
+  button.addEventListener('click', () => {
+    const visible = items.filter(item => !item.locked);
+    showPhoto(visible, visible.indexOf(photo), button);
+  });
   return button;
 }

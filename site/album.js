@@ -1,4 +1,4 @@
-import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=20261213-book';
+import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=20261213-lock';
 
 const timeline = document.querySelector('.timeline');
 let loaded = false;
@@ -98,8 +98,14 @@ async function loadTimeline() {
       preview.draggable = false;
       preview.loading = 'lazy';
       preview.decoding = 'async';
-      preview.src = (items.find(photo => coverNames.has(photo.thumb)) || items[0]).preview;
-      cover.append(preview);
+      const visible = items.filter(photo => !photo.locked);
+      const coverPhoto = visible.find(photo => coverNames.has(photo.thumb)) || visible[0];
+      if (coverPhoto) {
+        preview.src = coverPhoto.preview;
+        cover.append(preview);
+      } else {
+        cover.classList.add('locked-photo');
+      }
       cover.addEventListener('click', () => {
         const closing = cover.getAttribute('aria-expanded') === 'true';
         timeline.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');

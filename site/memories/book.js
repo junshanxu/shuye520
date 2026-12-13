@@ -1,4 +1,4 @@
-import { loadPhotos, photoButton } from '../photo-viewer.js?v=20261213-book';
+import { loadPhotos, photoButton } from '../photo-viewer.js?v=20261213-lock';
 
 const days = document.querySelector('.days');
 const months = document.querySelector('.months');
