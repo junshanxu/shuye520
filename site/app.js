@@ -1,5 +1,5 @@
-import { config } from './config.js';
-import { calendarDate, nextOccurrence, nextAnniversary } from './dates.js';
+import { config } from './config.js?v=20261213-calendar';
+import { calendarDate, nextOccurrence } from './dates.js';
 import { initDouniMotion } from './douni-motion.js?v=20261210-persistent-cat';
 import { initNameArrows } from './name-arrows.js';
 import { createCountUp } from './count-up.js';
@@ -28,8 +28,8 @@ function renderDates() {
     byId('met-date').textContent = `${config.metYear} 年`;
     byId('met-date').dateTime = String(config.metYear);
   }
-  const anniversary = nextAnniversary(config.togetherDate, today);
-  byId('anniversary-label').textContent = anniversary.days === 0 ? `${anniversary.years} 周年快乐` : '周年纪念日';
+  const anniversary = nextOccurrence(config.specialDay, today);
+  byId('anniversary-label').textContent = anniversary.days === 0 ? '今天真好' : '特别的日子';
   setNumber(byId('anniversary-days'), anniversary.days === 0 ? '今' : anniversary.days, { animate });
   byId('anniversary-unit').textContent = '天';
   byId('anniversary-date').textContent = dotted(anniversary.date);
