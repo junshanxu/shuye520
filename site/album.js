@@ -1,4 +1,4 @@
-import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=20261213-turnstile';
+import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=20261213-turnstile2';
 
 const timeline = document.querySelector('.timeline');
 let loaded = false;

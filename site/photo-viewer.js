@@ -194,9 +194,9 @@ function unlockPhoto(photo, button) {
       });
       if (response.status === 403 || response.status === 429) {
         const result = await response.json().catch(() => ({}));
+        challengeToken = '';
+        if (turnstile && widgetId !== undefined) turnstile.reset(widgetId);
         if (result.error === 'challenge_failed') {
-          challengeToken = '';
-          if (turnstile && widgetId !== undefined) turnstile.reset(widgetId);
           status.textContent = '安全验证未通过，请重试';
         } else {
           status.textContent = response.status === 403 ? '密码不正确，请重试' : '尝试次数过多，请 5 分钟后再试';

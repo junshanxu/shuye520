@@ -1,4 +1,4 @@
-import { loadPhotos, photoButton } from '../photo-viewer.js?v=20261213-turnstile';
+import { loadPhotos, photoButton } from '../photo-viewer.js?v=20261213-turnstile2';
 
 const days = document.querySelector('.days');
 const months = document.querySelector('.months');
