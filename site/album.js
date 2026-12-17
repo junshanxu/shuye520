@@ -1,4 +1,4 @@
-import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=20261217-live1';
+import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=20261217-hdr';
 
 const timeline = document.querySelector('.timeline');
 let loaded = false;

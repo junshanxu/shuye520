@@ -64,12 +64,13 @@ async function recordPhotoView(photo) {
   }
 }
 function normalDate(value) {
+  if (!value) return '';
   const [year, month, day] = value.split('.');
   return [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
 }
 
 export async function loadPhotos() {
-  const response = await fetch(`${origin}/album/photos.json?v=20261217-live`);
+  const response = await fetch(`${origin}/album/photos.json?v=20261217-hdr`);
   if (!response.ok) throw new Error('照片数据加载失败');
   const photos = await response.json();
   void loadCounts();
@@ -147,12 +148,13 @@ async function showPhoto(items, index, button) {
   try {
     photoSwipeModule ||= import('./photoswipe/photoswipe.esm.js');
     const { default: PhotoSwipe } = await photoSwipeModule;
+    const useHDR = window.matchMedia('(dynamic-range: high)').matches;
     const dataSource = items.map(photo => ({
-      src: photo.imageUrl,
+      src: useHDR && photo.hdr && !photo.locked ? new URL(photo.hdr, origin).href : photo.imageUrl,
       msrc: photo.preview,
       width: photo.width,
       height: photo.height,
-      alt: `${photo.city || photo.date}的照片`,
+      alt: photo.caption || `${photo.city || photo.date}的照片`,
       photo
     }));
     const viewer = new PhotoSwipe({
@@ -183,9 +185,9 @@ async function showPhoto(items, index, button) {
         onInit: (element, pswp) => {
           pswp.on('change', () => {
             const photo = pswp.currSlide.data.photo;
-            const parts = photo.city ? [photo.city] : [];
+            const parts = [photo.caption, photo.city].filter(Boolean);
             if (photo.taken) parts.push(`拍摄于 ${photo.taken.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1.$2.$3')}`);
-            else parts.push(photo.date.replaceAll('-', '.'));
+            else if (photo.date) parts.push(photo.date.replaceAll('-', '.'));
             if (photo.location) parts.push(`拍摄地 ${photo.location}`);
             element.textContent = parts.join(' · ');
           });
@@ -366,7 +368,7 @@ export function photoButton(items, index) {
     button.onclick = () => unlockPhoto(photo, button);
     return button;
   }
-  button.setAttribute('aria-label', `查看${photo.city || ''} ${photo.date}，第 ${index + 1} 张${photo.live ? '实况' : ''}照片`);
+  button.setAttribute('aria-label', `查看${photo.caption || photo.city || ''} ${photo.date}，第 ${index + 1} 张${photo.live ? '实况' : ''}照片`);
   const image = document.createElement('img');
   image.src = photo.preview;
   image.alt = '';
@@ -379,7 +381,7 @@ export function photoButton(items, index) {
   if (!photoBadges.has(photo.large)) photoBadges.set(photo.large, []);
   photoBadges.get(photo.large).push(badge);
   const label = document.createElement('span');
-  label.textContent = photo.city || photo.date.slice(5).replace('-', '.');
+  label.textContent = photo.caption || photo.city || photo.date.slice(5).replace('-', '.');
   if (photo.live) {
     const icon = document.createElement('i');
     icon.className = 'live-icon';

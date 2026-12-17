@@ -1,4 +1,4 @@
-import { loadPhotos, photoButton } from '../photo-viewer.js?v=20261217-live1';
+import { loadPhotos, photoButton } from '../photo-viewer.js?v=20261217-hdr';
 
 const days = document.querySelector('.days');
 const months = document.querySelector('.months');
@@ -32,7 +32,7 @@ function fillMonths(photos) {
     if (month !== currentMonth) {
       currentMonth = month;
       const header = document.createElement('h2');
-      header.textContent = `${month.slice(0, 4)} 年 ${Number(month.slice(5))} 月`;
+      header.textContent = month ? `${month.slice(0, 4)} 年 ${Number(month.slice(5))} 月` : '日常随拍';
       grid = document.createElement('div');
       grid.className = 'album-grid';
       months.append(header, grid);
@@ -46,6 +46,7 @@ async function openBook() {
   try {
     const photos = await loadPhotos();
     photos.sort((a, b) => {
+      if (!a.date || !b.date) return Number(!!a.date) - Number(!!b.date);
       if (a.date !== b.date) return b.date.localeCompare(a.date);
       if (!a.taken || !b.taken) return Number(!a.taken) - Number(!b.taken);
       return a.taken.localeCompare(b.taken);
