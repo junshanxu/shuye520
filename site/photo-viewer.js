@@ -69,7 +69,7 @@ function normalDate(value) {
 }
 
 export async function loadPhotos() {
-  const response = await fetch(`${origin}/album/photos.json?v=20261213-lock`);
+  const response = await fetch(`${origin}/album/photos.json?v=20261217-live`);
   if (!response.ok) throw new Error('照片数据加载失败');
   const photos = await response.json();
   void loadCounts();
@@ -77,9 +77,69 @@ export async function loadPhotos() {
   return photos.map(photo => ({
     ...photo,
     date: normalDate(photo.date),
+    live: !photo.locked && photo.live ? new URL(photo.live, origin).href : null,
     preview: photo.locked ? null : new URL(photo.thumb, origin).href,
     imageUrl: photo.locked ? null : new URL(photo.large, origin).href
   }));
+}
+
+function attachLivePlayer(button, viewer) {
+  let video;
+  const label = button.querySelector('span');
+  function stop() {
+    if (video) {
+      const current = video;
+      video = null;
+      current.pause();
+      current.removeAttribute('src');
+      current.load();
+      current.remove();
+    }
+    label.textContent = '实况';
+    button.setAttribute('aria-pressed', 'false');
+  }
+  function resize() {
+    if (!video) return;
+    const { content } = viewer.currSlide;
+    video.width = content.displayedImageWidth;
+    video.height = content.displayedImageHeight;
+  }
+  viewer.on('change', () => {
+    stop();
+    button.hidden = !viewer.currSlide.data.photo.live;
+  });
+  viewer.on('imageSizeChange', resize);
+  viewer.on('close', stop);
+  viewer.on('destroy', stop);
+  button.onclick = async () => {
+    if (video) return stop();
+    const slide = viewer.currSlide;
+    if (!slide.data.photo.live) return;
+    const player = document.createElement('video');
+    video = player;
+    player.className = 'live-frame';
+    player.playsInline = true;
+    player.muted = true;
+    player.disablePictureInPicture = true;
+    player.src = slide.data.photo.live;
+    resize();
+    slide.container.append(player);
+    button.setAttribute('aria-pressed', 'true');
+    player.onended = () => {
+      if (player === video) stop();
+    };
+    player.onerror = () => {
+      if (player !== video) return;
+      stop();
+      label.textContent = '播放失败，重试';
+    };
+    try {
+      await player.play();
+      if (player === video) player.classList.add('playing');
+    } catch {
+      player.onerror();
+    }
+  };
 }
 
 let photoSwipeModule;
@@ -108,6 +168,14 @@ async function showPhoto(items, index, button) {
       errorMsg: '照片加载失败，请重试'
     });
     viewer.on('uiRegister', () => {
+      viewer.ui.registerElement({
+        name: 'live',
+        order: 8,
+        isButton: true,
+        title: '播放或停止实况照片',
+        html: '<i class="live-icon" aria-hidden="true"></i><span aria-live="polite">实况</span>',
+        onInit: attachLivePlayer
+      });
       viewer.ui.registerElement({
         name: 'photo-caption',
         order: 9,
@@ -298,7 +366,7 @@ export function photoButton(items, index) {
     button.onclick = () => unlockPhoto(photo, button);
     return button;
   }
-  button.setAttribute('aria-label', `查看${photo.city || ''} ${photo.date}，第 ${index + 1} 张照片`);
+  button.setAttribute('aria-label', `查看${photo.city || ''} ${photo.date}，第 ${index + 1} 张${photo.live ? '实况' : ''}照片`);
   const image = document.createElement('img');
   image.src = photo.preview;
   image.alt = '';
@@ -312,6 +380,13 @@ export function photoButton(items, index) {
   photoBadges.get(photo.large).push(badge);
   const label = document.createElement('span');
   label.textContent = photo.city || photo.date.slice(5).replace('-', '.');
+  if (photo.live) {
+    const icon = document.createElement('i');
+    icon.className = 'live-icon';
+    icon.title = '实况照片';
+    icon.setAttribute('aria-hidden', 'true');
+    label.prepend(icon);
+  }
   caption.append(label, badge);
   button.append(image, caption);
   button.addEventListener('click', () => {
