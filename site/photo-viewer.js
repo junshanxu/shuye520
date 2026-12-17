@@ -11,8 +11,20 @@ function loadTurnstile() {
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     script.async = true;
     script.defer = true;
-    script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile unavailable'));
-    script.onerror = () => reject(new Error('Turnstile failed to load'));
+    const timeout = setTimeout(fail, 15000);
+    function fail() {
+      clearTimeout(timeout);
+      script.onload = script.onerror = null;
+      script.remove();
+      turnstileScript = undefined;
+      reject(new Error('Turnstile failed to load'));
+    }
+    script.onload = () => {
+      clearTimeout(timeout);
+      if (window.turnstile) resolve(window.turnstile);
+      else fail();
+    };
+    script.onerror = fail;
     document.head.append(script);
   });
   return turnstileScript;
@@ -159,8 +171,9 @@ function unlockPhoto(photo, button) {
       </label>
       <div class="turnstile-check" aria-label="安全验证"></div>
       <p role="status"></p>
-      <button type="button">取消</button>
-      <button type="submit">解锁</button>
+      <button type="button" class="retry-check" hidden>重新验证</button>
+      <button type="button" class="cancel">取消</button>
+      <button type="submit" disabled>解锁</button>
     </form>`;
   const input = dialog.querySelector('input');
   const submit = dialog.querySelector('[type=submit]');
@@ -169,81 +182,118 @@ function unlockPhoto(photo, button) {
   let turnstile;
   let widgetId;
   let challengeToken = '';
-  dialog.querySelector('[type=button]').onclick = () => dialog.close();
+  const check = dialog.querySelector('.turnstile-check');
+  const retry = dialog.querySelector('.retry-check');
+  function clearChallenge() {
+    challengeToken = '';
+    submit.disabled = true;
+  }
+  function challengeFailed() {
+    clearChallenge();
+    status.textContent = '安全验证加载失败';
+    retry.hidden = false;
+  }
+  function removeWidget() {
+    if (widgetId !== undefined) turnstile.remove(widgetId);
+    widgetId = undefined;
+  }
+  async function startChallenge(message = '正在加载安全验证…') {
+    clearChallenge();
+    retry.hidden = true;
+    status.textContent = message;
+    try {
+      removeWidget();
+      turnstile = await loadTurnstile();
+      if (!dialog.open) return;
+      widgetId = turnstile.render(check, {
+        sitekey: turnstileSiteKey,
+        action: 'locked_photo',
+        theme: 'light',
+        size: check.clientWidth < 300 ? 'compact' : 'flexible',
+        callback: token => {
+          challengeToken = token;
+          submit.disabled = false;
+          retry.hidden = true;
+          if (status.textContent !== message || message === '正在加载安全验证…') status.textContent = '';
+        },
+        'expired-callback': () => {
+          clearChallenge();
+          status.textContent = '正在更新安全验证…';
+        },
+        'error-callback': challengeFailed
+      });
+    } catch {
+      if (dialog.open) challengeFailed();
+    }
+  }
+  retry.onclick = () => startChallenge();
+  dialog.querySelector('.cancel').onclick = () => dialog.close();
   dialog.onclose = () => {
     controller.abort();
+    removeWidget();
     input.value = '';
     dialog.remove();
   };
   dialog.querySelector('form').onsubmit = async event => {
     event.preventDefault();
-    if (submit.disabled) return;
-    if (!challengeToken) {
-      status.textContent = '请先完成安全验证';
-      return;
-    }
-    submit.disabled = true;
+    if (submit.disabled || !challengeToken) return;
+    const token = challengeToken;
+    clearChallenge();
     status.textContent = '正在解锁…';
     try {
       const response = await fetch(`${origin}/api/locked-photo`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ photo: photo.large, pin: input.value, 'cf-turnstile-response': challengeToken }),
+        body: JSON.stringify({ photo: photo.large, pin: input.value, 'cf-turnstile-response': token }),
         signal: controller.signal,
         cache: 'no-store'
       });
-      if (response.status === 403 || response.status === 429) {
+      if (!response.ok) {
         const result = await response.json().catch(() => ({}));
-        challengeToken = '';
-        if (turnstile && widgetId !== undefined) turnstile.reset(widgetId);
-        if (result.error === 'challenge_failed') {
-          status.textContent = '安全验证未通过，请重试';
-        } else {
-          status.textContent = response.status === 403 ? '密码不正确，请重试' : '尝试次数过多，请 5 分钟后再试';
+        if (!dialog.open) return;
+        if (result.error === 'locked') {
+          input.value = '';
+          input.focus();
+          return startChallenge('密码不正确，请重试');
         }
-        input.value = '';
-        input.focus();
-        return;
+        if (response.status === 429) {
+          return startChallenge(result.error === 'rate_limited'
+            ? '尝试次数过多，请 5 分钟后再试'
+            : '操作太快，请稍后重试');
+        }
+        if (result.error === 'challenge_failed') return startChallenge('安全验证未通过，请重试');
+        throw new Error();
       }
-      if (!response.ok || response.headers.get('content-type') !== 'image/jpeg') throw new Error();
+      if (response.headers.get('content-type') !== 'image/jpeg') throw new Error();
       const reader = new FileReader();
       reader.onload = () => {
         if (!dialog.open) return;
         dialog.close();
         showPhoto([{ ...photo, imageUrl: reader.result }], 0, button);
       };
+      reader.onerror = () => startChallenge('照片加载失败，请重试');
       reader.readAsDataURL(await response.blob());
     } catch {
-      status.textContent = '照片加载失败，请重试';
-    } finally {
-      submit.disabled = false;
+      if (dialog.open) startChallenge('照片加载失败，请重试');
     }
   };
   document.body.append(dialog);
   dialog.showModal();
-  loadTurnstile().then(api => {
-    if (!dialog.open) return;
-    turnstile = api;
-    widgetId = api.render(dialog.querySelector('.turnstile-check'), {
-      sitekey: turnstileSiteKey,
-      action: 'locked_photo',
-      theme: 'light',
-      callback: token => { challengeToken = token; status.textContent = ''; },
-      'expired-callback': () => { challengeToken = ''; },
-      'error-callback': () => { challengeToken = ''; status.textContent = '安全验证加载失败，请刷新后重试'; }
-    });
-  }).catch(() => {
-    if (dialog.open) status.textContent = '安全验证暂时不可用，请刷新后重试';
-  });
+  startChallenge();
 }
 
 export function photoButton(items, index) {
   const photo = items[index];
   const button = document.createElement('button');
   button.type = 'button';
+  const caption = document.createElement('span');
+  caption.className = 'print-caption';
   if (photo.locked) {
-    button.className = 'locked-photo';
-    button.setAttribute('aria-label', `${photo.date} 照片已锁定，点击输入密码`);
+    const lock = document.createElement('span');
+    lock.className = 'locked-photo';
+    caption.textContent = '私密照片';
+    button.append(lock, caption);
+    button.setAttribute('aria-label', '照片已锁定，点击输入密码');
     button.setAttribute('aria-haspopup', 'dialog');
     button.onclick = () => unlockPhoto(photo, button);
     return button;
@@ -260,7 +310,10 @@ export function photoButton(items, index) {
   badge.textContent = `浏览 ${photoCounts.get(photo.large) || 0}`;
   if (!photoBadges.has(photo.large)) photoBadges.set(photo.large, []);
   photoBadges.get(photo.large).push(badge);
-  button.append(image, badge);
+  const label = document.createElement('span');
+  label.textContent = photo.city || photo.date.slice(5).replace('-', '.');
+  caption.append(label, badge);
+  button.append(image, caption);
   button.addEventListener('click', () => {
     const visible = items.filter(item => !item.locked);
     showPhoto(visible, visible.indexOf(photo), button);

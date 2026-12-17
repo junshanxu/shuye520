@@ -1,10 +1,53 @@
 .timeline .album-group { grid-column: 1 / -1; width: 100%; margin-top: -12px; }
 .album-group summary { cursor: pointer; color: #607453; font-size: 13px; padding: 8px 0; }
-.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; padding: 5px 0 14px; }
-.album-grid button { padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #e6ebe0; cursor: pointer; aspect-ratio: 1; }
-.album-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 154px), 1fr));
+  gap: 22px 16px;
+  padding: 10px 4px 18px;
+}
+.album-grid button, .trip-cover {
+  --tilt: -1.5deg;
+  position: relative;
+  min-width: 0;
+  padding: 8px 8px 0;
+  border: 1px solid #e9e5dd;
+  border-radius: 2px;
+  background: #fffefa;
+  box-shadow: 0 1px 2px #513f3124, 1px 5px 10px #513f311c;
+  transform: rotate(var(--tilt));
+  cursor: pointer;
+  color: var(--ink);
+  font: 500 14px var(--body);
+}
+.album-grid button:nth-child(even), #trip-track li:nth-child(even) .trip-cover { --tilt: 1.6deg; }
+.album-grid button:nth-child(3n) { --tilt: -.5deg; }
+.album-grid button:nth-child(5n) { --tilt: 1deg; }
+.album-grid button:focus-visible { outline: 2px solid #b47c70; outline-offset: 3px; }
+.album-grid img, .album-grid .locked-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #e6ebe0;
+}
+.print-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 39px;
+  padding: 3px;
+  color: #63554c;
+}
+.print-caption > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.photo-views { flex: none; font-size: 11px; font-weight: 400; color: #626d5b; }
+@media (max-width: 600px) {
+  .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .album-grid button { padding: 6px 6px 0; font-size: 13px; }
+  .print-caption { min-height: 34px; padding-inline: 0; }
+}
 .pswp__photo-caption { position: absolute; z-index: 20; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(90%, 760px); color: white; font-size: 13px; line-height: 1.6; text-align: center; text-shadow: 0 1px 4px #000; pointer-events: none; overflow-wrap: anywhere; }
-@media (max-width: 600px) { .album-grid { grid-template-columns: repeat(3, 1fr); } }
 
 .album-group summary { display: inline-flex; align-items: center; gap: 7px; list-style: none; }
 .album-group summary::-webkit-details-marker { display: none; }
@@ -12,8 +55,6 @@
 
 .icp-footer .footer-icon { display: inline-block; width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
 
-.album-grid button { position: relative; }
-.photo-views { position: absolute; right: 4px; bottom: 4px; padding: 2px 6px; border-radius: 999px; background: #202124b8; color: #fff; font-size: 10px; line-height: 1.4; }
 .album-grid img, .pswp img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
 
 /* 旅行路线：每站绘制通往下一站的一段曲线。 */
@@ -79,21 +120,23 @@
   content:""; background:url('/assets/douni-stickers-fast-20261210.63fc9129d93d199d.webp') 0 0 / 500% 272.923% no-repeat;
   height:auto; aspect-ratio:354.8/325; filter:saturate(.65);
 }
-.trip-cover {
-  cursor:pointer; padding:4px; background:#fffdf8; border:1px solid #d5c2aa; border-radius:50%;
-  box-shadow:0 3px 0 #d9c7ae,0 5px 10px #55432e14;
-}
-.trip-cover img { width:100%; height:100%; display:block; border-radius:50%; object-fit:cover; -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; }
+.trip-cover { padding: 4px 4px 13px; }
+.trip-cover img { width:100%; height:100%; display:block; object-fit:cover; -webkit-touch-callout:none; -webkit-user-drag:none; user-select:none; }
 .trip-cover[aria-expanded="true"], .trip-cover:focus-visible { outline:2px solid #b47c70; outline-offset:3px; }
-.trip-cover[aria-expanded="true"] span { background:#955953; }
-@media(prefers-reduced-motion:no-preference) {
-  #trip-track { scroll-behavior:smooth; }
-  .trip-cover { transition:transform .2s; }
-  .trip-cover:hover { transform:rotate(-5deg) scale(1.04); }
+.trip-cover[aria-expanded="true"] { transform: rotate(0); }
+@media (prefers-reduced-motion: no-preference) {
+  #trip-track { scroll-behavior: smooth; }
+  .trip-cover, .album-grid button { transition: transform .2s, box-shadow .2s; }
 }
-#trip-photos { padding:16px; margin-top:12px; background:#fffcf6; border:1px solid var(--line); border-radius:18px; }
-#trip-photos h3 { font-size:17px; margin:0 0 10px; }
-#trip-photos .album-grid { grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr)); padding-bottom:0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .trip-cover:hover, .album-grid button:hover {
+    transform: translateY(-3px) rotate(0);
+    box-shadow: 0 2px 3px #513f3121, 1px 8px 16px #513f3129;
+    z-index: 1;
+  }
+}
+#trip-photos { padding: 16px 4px; margin-top: 12px; border-top: 1px dashed var(--line); }
+#trip-photos h3 { font-size: 17px; margin: 0 0 10px; }
 
 @media(max-width:1130px) { #trip-track li { flex-basis:calc(100% / 6); } }
 @media(max-width:970px) { #trip-track li { flex-basis:20%; } }
@@ -103,7 +146,6 @@
   #trip-track li { flex-basis:20%; }
   #trip-track h3 { font-size:14px; }
   #trip-track time { font-size:11px; }
-  #trip-photos { padding:12px; }
   #trip-photos .album-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:610px) { #trip-track li { flex-basis:25%; } }
@@ -112,8 +154,8 @@
   .trip-position { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 }
 
+.album-grid .locked-photo { position: relative; }
 .album-grid .locked-photo, .trip-cover.locked-photo {
-  position: relative;
   background: radial-gradient(#b9948033 1px, transparent 1.5px) 0 0 / 12px 12px, linear-gradient(135deg,#f6e1d8,#ede5cf);
   color: #866658;
 }
@@ -140,8 +182,10 @@
   font: 16px/24px var(--body);
 }
 .photo-unlock {
-  width: min(320px, 90vw);
-  padding: 24px;
+  width: min(360px, calc(100% - 24px));
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: 18px;
   text-align: center;
   color: var(--ink);
   background: #fffcf4;
@@ -149,7 +193,12 @@
   border-radius: 20px;
 }
 .photo-unlock::backdrop { background: #34271e85; }
-.photo-unlock .turnstile-check { display: flex; justify-content: center; min-height: 65px; margin: 10px auto 4px; }
+.photo-unlock .turnstile-check { min-height: 65px; margin: 10px auto 4px; }
+.photo-unlock .turnstile-check > div { margin: auto; }
+.photo-unlock .douni { width: 64px; }
+.photo-unlock .retry-check { color: #52684a; padding: 8px; text-decoration: underline; }
+.photo-unlock button:disabled { opacity: .55; cursor: wait; }
+.photo-unlock button:enabled { cursor: pointer; }
 .photo-unlock label { display: block; margin-top: 12px; font-size: 17px; }
 .photo-unlock input {
   display: block;

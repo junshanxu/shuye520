@@ -19,29 +19,21 @@
 .book nav a[aria-current] { color: #485e41; font-weight: 600; border-color: #829774; }
 .book #total { font-size: 14px; }
 .book [role="status"]:not(:empty) { padding-top: 32px; }
-.days:not([hidden]) {
-  display: grid;
-  grid-template-columns: 1.8fr 1fr;
-  align-items: start;
-  gap: 54px 4%;
-  padding: 52px 1% 0;
-}
 .days section {
   position: relative;
-  padding: 12px 12px 18px;
-  background: #fffefa;
-  box-shadow: 0 6px 18px #5e49331a, 0 1px 3px #5e493325;
-  transform: rotate(-1.2deg);
+  display: flex;
+  flex-direction: column;
+  padding-top: 32px;
 }
-.days section:nth-child(even) { transform: rotate(2deg); }
+.days section[hidden] { display: none; }
 .days section::before {
   content: '';
   position: absolute;
   z-index: 1;
-  top: -12px;
-  left: calc(50% - 55px);
-  width: 110px;
-  height: 28px;
+  top: 39px;
+  left: 0;
+  width: 34px;
+  height: 16px;
   background: repeating-linear-gradient(45deg, #aaba96ce 0 6px, #cdd5b6dc 6px 12px);
   transform: rotate(-5deg);
   pointer-events: none;
@@ -50,37 +42,19 @@
   background: radial-gradient(#fff9 2px, transparent 2.5px) 0 0 / 10px 10px #e9b499d9;
   transform: rotate(5deg);
 }
-.days .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; gap: 5px; }
-.days .album-grid button { border-radius: 0; }
-.days .album-grid button:only-child { grid-column: 1 / -1; width: 100%; aspect-ratio: 122 / 180; }
-.days .album-grid:has(> :nth-child(5):last-child) {
-  grid-template-columns: 1.8fr 1fr 1fr;
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  aspect-ratio: 1.25;
-}
-.days .album-grid:has(> :nth-child(5):last-child) button { width: 100%; height: 100%; aspect-ratio: auto; }
-.days .album-grid:has(> :nth-child(5):last-child) button:first-child { grid-row: span 2; }
-.days time { display: block; margin: 14px 4px 0; color: var(--muted); font-size: 14px; }
-.days h2 { margin: 0 4px; max-width: calc(100% - 74px); font-size: 21px; }
-.days .douni { position: absolute; bottom: 13px; right: 14px; width: 64px; }
+.days .album-grid { order: 1; margin-top: 10px; }
+.days .album-grid button:only-child { width: min(260px, 100%); grid-column: 1 / -1; }
+.days time { margin: 5px 0 0 44px; color: var(--muted); font-size: 14px; }
+.days h2 { order: -1; margin: 0 64px 0 44px; font-size: 21px; }
+.days .douni { position: absolute; top: 28px; right: 4px; width: 60px; }
 .months h2 { margin: 30px 0 10px; font-size: 20px; }
-.months .album-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0; gap: 12px; }
-.months button { border-radius: 3px; border: 5px solid white; box-shadow: var(--glass-shadow); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .book .album-grid img { transition: transform .25s; }
-  .book .album-grid button:hover img { transform: scale(1.045); }
-  .book .back:hover { text-decoration: underline; }
-}
+@media (hover: hover) { .book .back:hover { text-decoration: underline; } }
 @media (max-width: 760px) {
   .book { padding-top: 12px; }
   .book header { margin: 5px 0 12px; }
   .book h1 { font-size: 32px; }
   .book header .douni { width: 62px; }
-  .days:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-top: 38px; }
-  .days section { padding: 8px 8px 12px; }
-  .days section:has(button:only-child) { width: min(85%, 340px); justify-self: center; }
   .days h2 { font-size: 18px; }
-  .days .douni { width: 52px; }
-  .months .album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .months button { border-width: 3px; }
+  .days .douni { width: 48px; }
+  .days time { padding-right: 50px; font-size: 13px; }
 }
