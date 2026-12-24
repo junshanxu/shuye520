@@ -30,6 +30,7 @@ export function setupGacha(photos) {
   const machine = section.querySelector('.gacha-machine');
   const status = section.querySelector('.gacha-status');
   const print = section.querySelector('.memory-print');
+  const note = section.querySelector('.print-note');
   const image = print.querySelector('img');
   if (!pool.length) {
     status.textContent = '还没有可以抽取的照片';
@@ -42,6 +43,7 @@ export function setupGacha(photos) {
     if (turn.disabled) return;
     turn.disabled = machine.disabled = true;
     print.hidden = true;
+    note.hidden = true;
     machine.hidden = false;
     status.classList.add('sr-only');
     status.textContent = '正在投币扭蛋';
@@ -51,8 +53,11 @@ export function setupGacha(photos) {
     machine.dataset.color = colors[Math.floor(Math.random() * colors.length)];
     const opening = slot.getBoundingClientRect();
     const button = turn.getBoundingClientRect();
-    const distance = opening.top + opening.height / 2 - button.top - button.height / 2;
-    coin.style.setProperty('--slot-y', distance + 'px');
+    const dx = opening.left + opening.width / 2 - button.left - button.width / 2;
+    const dy = opening.top + opening.height / 2 - button.top - button.height / 2;
+    coin.style.setProperty('--slot-x', dx + 'px');
+    coin.style.setProperty('--slot-y', dy + 'px');
+    coin.style.setProperty('--slot-scale', opening.width / button.width);
     section.classList.add('drawing');
     const animation = Promise.allSettled(drop.getAnimations().map(effect => effect.finished));
     image.src = photo.preview;
@@ -61,7 +66,8 @@ export function setupGacha(photos) {
       const timeout = new Promise((_, reject) => { timer = setTimeout(reject, 12000); });
       await Promise.race([Promise.all([image.decode(), animation]), timeout]);
       const caption = [photo.caption || photo.city, photo.date.replaceAll('-', '.')].filter(Boolean).join(' · ');
-      print.querySelector('.print-note').replaceChildren(caption, cityStamp(photo.city));
+      note.replaceChildren(caption, cityStamp(photo.city));
+      note.hidden = false;
       const id = photo.large.split('/').pop().replace(/-large\.jpg$/, '');
       print.href = document.querySelector('.book-link').href + '#photo-' + id;
       print.setAttribute('aria-label', '打开相册查看' + caption);

@@ -25,11 +25,6 @@ function whenNear(element, load) {
   observer.observe(element);
 }
 
-const snapshot = document.querySelector('.opening .snapshot');
-whenNear(snapshot, () => {
-  const template = snapshot.querySelector('template');
-  template.replaceWith(template.content);
-});
 whenNear(byId('blessing-action'), () => import('./blessing.js?v=20261210-grouped'));
 
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

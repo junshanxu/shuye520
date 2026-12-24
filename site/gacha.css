@@ -1,17 +1,22 @@
-#gacha {
-  text-align: center;
-  margin-block: 0 34px;
-  padding-top: 28px;
+#main #gacha {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 248px) 76px;
+  align-items: center;
+  justify-content: center;
+  column-gap: 26px;
+  padding-block: 12px;
 }
-#gacha h2 { margin: 0; }
+#gacha h2 { margin: 0; font: 550 19px/1.5 var(--display); letter-spacing: 0; }
+.gacha-label { grid-area: 1 / 2; }
 #gacha [hidden] { display: none; }
 .gacha-stage {
   display: grid;
   place-items: center;
-  height: 264px;
+  height: 134px;
+  grid-area: 1 / 1;
 }
 .gacha-machine {
-  width: min(100%, 258px);
+  width: 100%;
   position: relative;
   border: 0;
   padding: 0;
@@ -30,6 +35,7 @@
   filter: saturate(.7);
 }
 .gacha-turn {
+  grid-area: 1 / 3;
   display: grid;
   position: relative;
   margin: 0 auto;
@@ -84,7 +90,7 @@
   place-items: center;
   color: #855736;
 }
-.gacha-status:not(:empty, .sr-only) { margin-top: 10px; }
+.gacha-status:not(:empty, .sr-only) { grid-column: 1 / -1; text-align: center; }
 .gacha-machine[data-color="mint"] { color: #a7ceba; }
 .gacha-machine[data-color="iris"] { color: #c8bee2; }
 .gacha-machine[data-color="honey"] { color: #efcb88; }
@@ -100,7 +106,7 @@
   content: "";
   position: absolute;
   inset: 0 0 48%;
-  border: 3px solid #78554b;
+  border: 2px solid #78554b;
   border-radius: 40px 40px 6px 6px;
   background: currentColor;
 }
@@ -111,8 +117,8 @@
 }
 .memory-print {
   display: block;
-  width: min(206px, 82%);
-  padding: 11px 11px 0;
+  width: min(110px, 90%);
+  padding: 5px 5px 14px;
   background: #fffdf8;
   border: 1px solid #e0d9c8;
   box-shadow: 0 5px 12px #705a4021;
@@ -123,19 +129,20 @@
 .memory-print::before {
   content: "";
   position: absolute;
-  width: 80px;
-  height: 21px;
-  top: -8px;
-  left: 33%;
+  width: 46%;
+  height: 12px;
+  top: -5px;
+  left: 27%;
   transform: rotate(7deg);
   background: repeating-linear-gradient(45deg, #d7e1c8de 0 7px, #e6ead8de 7px 14px);
 }
-.memory-print img { display: block; width: 100%; height: 154px; object-fit: cover; pointer-events: none; }
+.memory-print img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; pointer-events: none; }
 .print-note {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-evenly;
-  min-height: 63px;
+  gap: 12px;
+  margin-top: 5px;
   font-family: var(--display);
   color: #755851;
   font-size: 13px;
@@ -158,6 +165,22 @@
   letter-spacing: 0;
 }
 .city-stamp svg { width: 32px; height: 20px; }
+.print-note .city-stamp { width: 40px; height: 40px; font-size: 11px; }
+.print-note svg { width: 23px; height: 14px; }
+@media (max-width: 540px) {
+  #main #gacha { grid-template-columns: 108px 1fr 68px; column-gap: 12px; }
+  #gacha h2 { font-size: 17px; }
+  .gacha-stage { height: 114px; }
+  .coin-face { width: 68px; height: 68px; font-size: 12px; }
+  .coin-face::before { top: 10px; }
+  .coin-face::after { bottom: 12px; }
+  .print-note { font-size: 12px; gap: 5px; line-height: 1.45; }
+  .print-note .city-stamp { margin: 4px; }
+}
+@media (max-width: 360px) {
+  #main #gacha { grid-template-columns: 90px 1fr 68px; column-gap: 8px; }
+  #gacha h2 { font-size: 15px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .drawing { --insert: .76s; }
   .drawing .coin-face { animation: insert-coin var(--insert) linear both; }
@@ -176,11 +199,11 @@
 }
 @keyframes insert-coin {
   0% { transform: translate(0, 0) rotateY(0) scale(1); }
-  32% { transform: translate(56px, -108px) rotateY(190deg) scale(.72); }
-  62% { transform: translate(16px, calc(var(--slot-y) - 34px)) rotateY(350deg) scale(.48); }
-  76% { transform: translate(0, calc(var(--slot-y) - 22px)) rotateY(360deg) scale(.4); }
-  96% { transform: translate(0, var(--slot-y)) rotateY(360deg) scale(.37, .05); opacity: 1; }
-  100% { transform: translate(0, var(--slot-y)) rotateY(360deg) scale(.32, 0); opacity: 0; }
+  32% { transform: translate(calc(var(--slot-x) * .35), -44px) rotateY(190deg) scale(.62); }
+  62% { transform: translate(calc(var(--slot-x) * .86), -32px) rotateY(350deg) scale(.38); }
+  80% { transform: translate(var(--slot-x), calc(var(--slot-y) - 12px)) rotateY(360deg) scale(var(--slot-scale)); }
+  96% { transform: translate(var(--slot-x), var(--slot-y)) rotateY(360deg) scale(var(--slot-scale), .04); opacity: 1; }
+  100% { transform: translate(var(--slot-x), var(--slot-y)) rotateY(360deg) scale(var(--slot-scale), 0); opacity: 0; }
 }
 @keyframes slot-glow { 50% { filter: drop-shadow(0 0 6px #ffce56); } }
 @keyframes coin-wait { from { opacity: 0; } }

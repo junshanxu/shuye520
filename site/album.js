@@ -1,5 +1,5 @@
 import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=paper1';
-import { cityStamp, setupGacha } from './gacha.js?v=20261225-coin';
+import { cityStamp, setupGacha } from './gacha.js?v=countdown2';
 
 const timeline = document.querySelector('.timeline');
 let loaded = false;
