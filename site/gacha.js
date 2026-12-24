@@ -24,6 +24,9 @@ export function setupGacha(photos) {
   const pool = photos.filter(photo => !photo.locked && photo.preview && photo.large);
   const section = document.querySelector('#gacha');
   const turn = section.querySelector('.gacha-turn');
+  const coin = turn.querySelector('.coin-face');
+  const slot = section.querySelector('.coin-opening');
+  const drop = section.querySelector('.gacha-drop');
   const machine = section.querySelector('.gacha-machine');
   const status = section.querySelector('.gacha-status');
   const print = section.querySelector('.memory-print');
@@ -40,15 +43,18 @@ export function setupGacha(photos) {
     turn.disabled = machine.disabled = true;
     print.hidden = true;
     machine.hidden = false;
-    turn.textContent = '扭蛋中…';
-    status.textContent = '';
+    status.classList.add('sr-only');
+    status.textContent = '正在投币扭蛋';
     if (!remaining.length) remaining = [...pool];
     const index = Math.floor(Math.random() * remaining.length);
     const [photo] = remaining.splice(index, 1);
     machine.dataset.color = colors[Math.floor(Math.random() * colors.length)];
+    const opening = slot.getBoundingClientRect();
+    const button = turn.getBoundingClientRect();
+    const distance = opening.top + opening.height / 2 - button.top - button.height / 2;
+    coin.style.setProperty('--slot-y', distance + 'px');
     section.classList.add('drawing');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const animation = new Promise(resolve => setTimeout(resolve, reduced ? 0 : 1700));
+    const animation = Promise.allSettled(drop.getAnimations().map(effect => effect.finished));
     image.src = photo.preview;
     let timer;
     try {
@@ -63,11 +69,11 @@ export function setupGacha(photos) {
       print.hidden = false;
       status.textContent = '抽到了' + caption;
       status.classList.add('sr-only');
-      turn.textContent = '再扭一颗';
+      coin.textContent = '再扭一颗';
     } catch {
       status.classList.remove('sr-only');
       status.textContent = '照片没加载出来，再试试吧';
-      turn.textContent = '重新扭一颗';
+      coin.textContent = '再试一次';
     } finally {
       clearTimeout(timer);
       section.classList.remove('drawing');

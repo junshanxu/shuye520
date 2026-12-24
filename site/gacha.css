@@ -1,8 +1,7 @@
 #gacha {
   text-align: center;
-  margin-block: 0 48px;
-  padding-top: 24px;
-  border-top: 1px dashed var(--line);
+  margin-block: 0 28px;
+  padding-top: 20px;
 }
 #gacha h2 { margin: 0; }
 #gacha [hidden] { display: none; }
@@ -33,18 +32,60 @@
   filter: saturate(.7);
 }
 .gacha-turn {
-  background: #f6ded6;
-  border: 2px solid #88665a;
-  box-shadow: 0 3px #88665a;
-  color: #684337;
-  font-weight: 600;
-  padding: 8px 16px;
-  min-width: 144px;
-  border-radius: 30px;
+  display: grid;
+  position: relative;
+  margin: 0 auto;
+  background: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   touch-action: manipulation;
 }
-.gacha-turn:active { transform: translateY(3px); box-shadow: none; }
+.coin-face {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  border: 3px solid #855736;
+  border-radius: 50%;
+  background: linear-gradient(125deg, #f8cc73 28%, #ffeaa3 29% 40%, #ffda80 41% 69%, #f6c96c 70%);
+  box-shadow: inset 0 0 0 4px #ffedab, inset 0 0 0 6px #d99542,
+    0 4px #d49a49, 0 7px #855736, 0 10px 6px #80551a1c;
+  color: #744320;
+  font: 700 15px/1 var(--body);
+  text-shadow: 0 1px #fff0bf;
+  white-space: nowrap;
+}
+.coin-face::before, .coin-face::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.coin-face::before {
+  width: 15px;
+  height: 14px;
+  top: 16px;
+  background: #b76b36;
+  clip-path: polygon(0 19%, 18% 5%, 35% 5%, 50% 22%, 65% 5%, 82% 5%, 100% 19%, 100% 45%, 50% 96%, 0 45%);
+}
+.coin-face::after {
+  width: 6px;
+  height: 6px;
+  bottom: 18px;
+  border-radius: 50%;
+  background: #b76b36;
+  box-shadow: -11px -2px 0 -1px #b76b36, 11px -2px 0 -1px #b76b36;
+}
+.gacha-turn:enabled:active .coin-face { transform: translateY(3px); }
 .gacha-turn:disabled { cursor: wait; }
+.drawing .gacha-turn::after {
+  content: "扭蛋中…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #855736;
+}
 .gacha-status:not(:empty, .sr-only) { margin-top: 10px; }
 .gacha-machine[data-color="mint"] { color: #a7ceba; }
 .gacha-machine[data-color="iris"] { color: #c8bee2; }
@@ -120,14 +161,31 @@
 }
 .city-stamp svg { width: 32px; height: 20px; }
 @media (prefers-reduced-motion: no-preference) {
-  .drawing .gacha-dial { transform-origin: 120px 198px; animation: turn-dial .65s ease; }
-  .drawing .gacha-body { transform-origin: 50% 90%; animation: rock-machine .24s 3; }
-  .drawing .gacha-balls { animation: jump-balls .34s ease-out 2; }
-  .drawing .douni { animation: push-dial .32s ease-in-out 3; }
-  .drawing .gacha-drop { animation: roll-out 1.05s .65s both; }
-  .drawing .gacha-drop::before { animation: crack-open .35s 1.35s both; }
+  .drawing { --insert: .76s; }
+  .drawing .coin-face { animation: insert-coin var(--insert) linear both; }
+  .drawing .gacha-turn::after { animation: coin-wait .2s .28s both; }
+  .drawing .gacha-slot { animation: slot-glow .32s .64s; }
+  .drawing .gacha-dial { transform-origin: 120px 198px; animation: turn-dial .65s ease var(--insert); }
+  .drawing .gacha-body { transform-origin: 50% 90%; animation: rock-machine .24s var(--insert) 3; }
+  .drawing .gacha-balls { animation: jump-balls .34s ease-out var(--insert) 2; }
+  .drawing .douni { animation: push-dial .32s ease-in-out var(--insert) 3; }
+  .drawing .gacha-drop { animation: roll-out 1.05s calc(var(--insert) + .65s) both; }
+  .drawing .gacha-drop::before { animation: crack-open .35s calc(var(--insert) + 1.35s) both; }
   .memory-print { animation: print-photo .48s cubic-bezier(.2,1.45,.4,1); }
 }
+@media (prefers-reduced-motion: reduce) {
+  .drawing .coin-face { visibility: hidden; }
+}
+@keyframes insert-coin {
+  0% { transform: translate(0, 0) rotateY(0) scale(1); }
+  32% { transform: translate(56px, -108px) rotateY(190deg) scale(.72); }
+  62% { transform: translate(16px, calc(var(--slot-y) - 34px)) rotateY(350deg) scale(.48); }
+  76% { transform: translate(0, calc(var(--slot-y) - 22px)) rotateY(360deg) scale(.4); }
+  96% { transform: translate(0, var(--slot-y)) rotateY(360deg) scale(.37, .05); opacity: 1; }
+  100% { transform: translate(0, var(--slot-y)) rotateY(360deg) scale(.32, 0); opacity: 0; }
+}
+@keyframes slot-glow { 50% { filter: drop-shadow(0 0 6px #ffce56); } }
+@keyframes coin-wait { from { opacity: 0; } }
 @keyframes turn-dial { to { transform: rotate(360deg); } }
 @keyframes rock-machine {
   25% { transform: rotate(-3deg); }
