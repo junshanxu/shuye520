@@ -1,4 +1,4 @@
-import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=20261224-private';
+import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=paper1';
 import { cityStamp, setupGacha } from './gacha.js?v=20261225-coin';
 
 const timeline = document.querySelector('.timeline');
@@ -8,6 +8,15 @@ const provinces = { 日照: '山东', 上饶: '江西', 郑州: '河南', 开封
 const panel = document.querySelector('#trip-photos');
 const grid = panel.querySelector('.album-grid');
 const statusLine = document.querySelector('.trip-status');
+
+const coverObserver = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const image = entry.target;
+    image.src = image.dataset.src;
+    coverObserver.unobserve(image);
+  }
+}, { root: timeline, rootMargin: '0px 140px' });
 
 timeline.addEventListener('keydown', event => {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -103,8 +112,13 @@ async function loadTimeline() {
       const visible = items.filter(photo => !photo.locked);
       const coverPhoto = visible.find(photo => coverNames.has(photo.thumb)) || visible[0];
       if (coverPhoto) {
-        preview.src = coverPhoto.preview;
         cover.append(preview);
+        if (coverObserver) {
+          preview.dataset.src = coverPhoto.preview;
+          coverObserver.observe(preview);
+        } else {
+          preview.src = coverPhoto.preview;
+        }
       } else {
         cover.classList.add('locked-photo');
       }

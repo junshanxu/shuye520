@@ -1,19 +1,17 @@
 #gacha {
   text-align: center;
-  margin-block: 0 28px;
-  padding-top: 20px;
+  margin-block: 0 34px;
+  padding-top: 28px;
 }
 #gacha h2 { margin: 0; }
 #gacha [hidden] { display: none; }
 .gacha-stage {
   display: grid;
   place-items: center;
-  height: 306px;
-  background: radial-gradient(#b8b09355 1px, transparent 1.3px) center / 15px 15px;
-  mask-image: radial-gradient(ellipse 285px 196px at center, black 77%, transparent);
+  height: 264px;
 }
 .gacha-machine {
-  width: min(100%, 308px);
+  width: min(100%, 258px);
   position: relative;
   border: 0;
   padding: 0;
@@ -44,15 +42,15 @@
 .coin-face {
   display: grid;
   place-items: center;
-  width: 86px;
-  height: 86px;
+  width: 76px;
+  height: 76px;
   border: 3px solid #855736;
   border-radius: 50%;
   background: linear-gradient(125deg, #f8cc73 28%, #ffeaa3 29% 40%, #ffda80 41% 69%, #f6c96c 70%);
   box-shadow: inset 0 0 0 4px #ffedab, inset 0 0 0 6px #d99542,
     0 4px #d49a49, 0 7px #855736, 0 10px 6px #80551a1c;
   color: #744320;
-  font: 700 15px/1 var(--body);
+  font: 600 13px/1 var(--body);
   text-shadow: 0 1px #fff0bf;
   white-space: nowrap;
 }
@@ -64,14 +62,14 @@
 .coin-face::before {
   width: 15px;
   height: 14px;
-  top: 16px;
+  top: 12px;
   background: #b76b36;
   clip-path: polygon(0 19%, 18% 5%, 35% 5%, 50% 22%, 65% 5%, 82% 5%, 100% 19%, 100% 45%, 50% 96%, 0 45%);
 }
 .coin-face::after {
   width: 6px;
   height: 6px;
-  bottom: 18px;
+  bottom: 15px;
   border-radius: 50%;
   background: #b76b36;
   box-shadow: -11px -2px 0 -1px #b76b36, 11px -2px 0 -1px #b76b36;
@@ -113,7 +111,7 @@
 }
 .memory-print {
   display: block;
-  width: min(234px, 82%);
+  width: min(206px, 82%);
   padding: 11px 11px 0;
   background: #fffdf8;
   border: 1px solid #e0d9c8;
@@ -132,7 +130,7 @@
   transform: rotate(7deg);
   background: repeating-linear-gradient(45deg, #d7e1c8de 0 7px, #e6ead8de 7px 14px);
 }
-.memory-print img { display: block; width: 100%; object-fit: cover; pointer-events: none; }
+.memory-print img { display: block; width: 100%; height: 154px; object-fit: cover; pointer-events: none; }
 .print-note {
   display: flex;
   align-items: center;
@@ -140,7 +138,7 @@
   min-height: 63px;
   font-family: var(--display);
   color: #755851;
-  font-size: 15px;
+  font-size: 13px;
 }
 #trip-photos #trip-title { display: flex; align-items: center; gap: 12px; }
 .city-stamp {

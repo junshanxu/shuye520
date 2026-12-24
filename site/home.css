@@ -1,0 +1,161 @@
+body.editorial-home {
+  --paper: #fffefa;
+  --ink: #383e39;
+  --muted: #686e66;
+  --line: #e7e7df;
+  --sage: #506b5e;
+  --rose: #a05558;
+  --gutter: 20px;
+  background: var(--paper);
+}
+body.editorial-home::before { content: none; }
+#main > .page-width {
+  width: min(940px, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+}
+#main > section + section {
+  border-top: 1px solid var(--line);
+  padding-block: 32px;
+}
+#gacha #gacha-title, #story #story-heading, #days #days-heading, .opening #new-year-heading {
+  font: 550 22px/1.5 var(--display);
+  letter-spacing: 0;
+  background: none;
+  margin: 0;
+}
+#gacha #gacha-title { font-size: 25px; }
+.album-heading { display: flex; align-items: center; justify-content: space-between; }
+.album-heading .book-link, .opening .new-year .event-link {
+  background: none;
+  padding: 0;
+  border: 0;
+  color: var(--sage);
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 44px;
+}
+.opening .event-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+#trip-track li::before { opacity: .56; }
+#trip-track h3 { font-size: 14px; letter-spacing: 0; }
+#trip-track time { color: var(--muted); }
+
+/* 倒计时与插画共享一行，给三位数的天数留出空间。 */
+#main .opening {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  align-items: end;
+  row-gap: 12px;
+}
+.opening #new-year-heading { justify-content: start; }
+.opening #new-year-heading span { background: none; }
+.opening .new-year { display: contents; }
+.opening .new-year-copy { align-self: start; padding: 0; }
+.opening .snapshot {
+  grid-area: 1 / 2 / 3 / 3;
+  width: min(100%, 204px);
+  aspect-ratio: 1;
+  padding: 5px;
+  margin: 0;
+  transform: rotate(2deg);
+  box-shadow: 0 2px 10px #383e391a;
+}
+.opening .snapshot::after { content: none; }
+.opening .new-year-count { gap: 6px; }
+.opening .countdown-row { gap: 10px; }
+.opening .countdown-unit { gap: 3px; }
+.opening .countdown-prefix, .opening .countdown-unit small { font-size: 14px; }
+.opening .countdown-unit strong { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.opening #new-year-days { font-size: 42px; color: var(--rose); }
+.opening .countdown-clock strong { font-size: 26px; }
+.opening .new-year .event-link { margin-top: 12px; }
+.opening .event-link-icon { display: none; }
+
+#together {
+  grid-template-columns: 1fr 1fr minmax(260px, 1fr);
+  grid-template-areas: "names cats wishes";
+  gap: 24px;
+}
+#together .hero-copy { grid-area: names; padding: 0; }
+#together #hero-title {
+  font-size: 31px;
+  letter-spacing: 0;
+  flex-direction: row;
+  gap: 14px;
+}
+#together .hero-blessing {
+  position: static;
+  margin-top: 14px;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+#together .hero-art { grid-area: cats; width: min(100%, 250px); margin: auto; }
+#together .garden-circle { background: #f1f4ed; }
+#together .douni { filter: saturate(.72); }
+.name-arrows { opacity: 0; }
+#together:has(.draggable-name:is(.is-dragging, :focus-visible, :hover)) .name-arrows { opacity: 1; }
+.name-arrows > path { stroke-width: 1.6; }
+#blessing-action {
+  grid-area: wishes;
+  margin: 0;
+  width: 100%;
+  min-height: 188px;
+  justify-self: center;
+}
+#blessing-action[hidden] { display: block; visibility: hidden; }
+#blessing-button { background: #fbf0ee; color: var(--ink); border: none; }
+#blessing-button:hover { background: #f6e5e3; }
+.blessing-recent { width: min(100%, 290px); margin-top: 8px; color: var(--ink); }
+.blessing-recent li span:last-child { color: var(--muted); }
+#days #days-heading { margin-bottom: 18px; }
+.icp-footer, .icp-footer a, .footer-beian-placeholder { color: var(--muted); }
+#douni-companion { width: 60px; height: 60px; }
+#douni-companion > .douni { width: 58px; }
+#douni-companion::after { bottom: 60px; }
+
+@media (max-width: 840px) {
+  #together {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "names wishes" "cats wishes";
+    gap: 10px;
+    text-align: center;
+  }
+  #together #hero-title { justify-content: center; font-size: 26px; }
+  #together .hero-art { width: 190px; }
+}
+@media (max-width: 600px) {
+  #main > section + section { padding-block: 24px; }
+  #story #story-heading, #days #days-heading, .opening #new-year-heading { font-size: 19px; }
+  #main .opening { grid-template-columns: 1fr 36%; gap: 9px; }
+  .opening .snapshot { align-self: center; }
+  .opening #new-year-days { font-size: 32px; }
+  .opening .countdown-clock strong { font-size: 19px; }
+  .opening .countdown-row { gap: 7px; }
+  .opening .countdown-unit small { font-size: 12px; }
+  .opening .new-year .event-link { margin-top: 2px; }
+  #together {
+    grid-template-columns: 1fr;
+    grid-template-areas: "names" "cats" "wishes";
+    gap: 4px;
+  }
+  #together .hero-blessing { margin-top: 8px; }
+  #together .hero-art { width: 176px; }
+  #douni-companion { right: 6px; }
+  #douni-companion:not(.is-flying) > .douni { width: 46px; }
+}
+@media (max-width: 360px) {
+  body.editorial-home { --gutter: 16px; }
+  .opening .countdown-clock strong { font-size: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .name-arrows { transition: opacity .2s; }
+  .entering { animation: paper-in .38s ease-out; }
+  #trip-photos .album-grid button { animation: paper-in .26s ease-out backwards; }
+  #trip-photos .album-grid button:nth-child(2) { animation-delay: .05s; }
+  #trip-photos .album-grid button:nth-child(3) { animation-delay: .1s; }
+  #trip-photos .album-grid button:nth-child(n+4) { animation-delay: .15s; }
+}
+@keyframes paper-in {
+  from { opacity: 0; translate: 0 9px; }
+  to { opacity: 1; translate: 0 0; }
+}

@@ -73,7 +73,6 @@ export async function loadPhotos() {
   const response = await fetch(`${origin}/album/photos.json?v=20261224-private`);
   if (!response.ok) throw new Error('照片数据加载失败');
   const photos = await response.json();
-  void loadCounts();
   // 两个站点都用原始大图路径作为浏览计数的键。
   return photos.map(photo => ({
     ...photo,
@@ -354,7 +353,9 @@ function unlockPhoto(photo, button) {
   startChallenge();
 }
 
+let countsRequest;
 export function photoButton(items, index) {
+  countsRequest ||= loadCounts();
   const photo = items[index];
   const button = document.createElement('button');
   button.type = 'button';

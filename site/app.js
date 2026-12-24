@@ -15,6 +15,36 @@ document.title = `${config.title} · ${config.names.join('与')}的恋爱纪念�
 byId('hero-title').setAttribute('aria-label', config.names.join('与'));
 initNameArrows();
 
+function whenNear(element, load) {
+  if (!('IntersectionObserver' in window)) return load();
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    load();
+  }, { rootMargin: '120px 0px' });
+  observer.observe(element);
+}
+
+const snapshot = document.querySelector('.opening .snapshot');
+whenNear(snapshot, () => {
+  const template = snapshot.querySelector('template');
+  template.replaceWith(template.content);
+});
+whenNear(byId('blessing-action'), () => import('./blessing.js?v=20261210-grouped'));
+
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const entrance = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entrance.unobserve(entry.target);
+      entry.target.classList.add('entering');
+    }
+  });
+  for (const section of document.querySelectorAll('#main > section')) {
+    if (section.getBoundingClientRect().top >= innerHeight) entrance.observe(section);
+  }
+}
+
 function renderDates() {
   const today = calendarDate();
   if (today === renderedDate) return;
