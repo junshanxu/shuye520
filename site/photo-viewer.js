@@ -35,7 +35,7 @@ export function resetBadges() {
 }
 
 function preventPhotoSaving(event) {
-  if (event.target instanceof Element && event.target.closest('.album-grid, .trip-cover, .pswp')) {
+  if (event.target instanceof Element && event.target.closest('.album-grid, .trip-cover, .pswp, .memory-print')) {
     event.preventDefault();
   }
 }
@@ -70,7 +70,7 @@ function normalDate(value) {
 }
 
 export async function loadPhotos() {
-  const response = await fetch(`${origin}/album/photos.json?v=20261217-hdr`);
+  const response = await fetch(`${origin}/album/photos.json?v=20261224-private`);
   if (!response.ok) throw new Error('照片数据加载失败');
   const photos = await response.json();
   void loadCounts();
@@ -196,7 +196,7 @@ async function showPhoto(items, index, button) {
     });
     viewer.on('change', () => {
       const photo = viewer.currSlide?.data?.photo;
-      if (photo) recordPhotoView(photo.large);
+      if (photo && !photo.locked) recordPhotoView(photo.large);
     });
     viewer.on('destroy', () => button.focus());
     viewer.init();
@@ -222,7 +222,7 @@ function unlockPhoto(photo, button) {
   if (location.hostname === 'junshanxu.github.io') {
     const dialog = document.createElement('dialog');
     dialog.className = 'photo-unlock';
-    dialog.innerHTML = '<p>为保护这张照片，请在主站完成安全验证。</p><a href="https://shuye520.space/memories/">打开主站相册</a><button type="button">关闭</button>';
+    dialog.innerHTML = '<p>为保护这张照片，请在主站完成安全验证。</p><a href="https://shuye520.space/memories/#private">打开主站相册</a><button type="button">关闭</button>';
     dialog.querySelector('button').onclick = () => dialog.close();
     dialog.onclose = () => dialog.remove();
     document.body.append(dialog);
@@ -314,7 +314,7 @@ function unlockPhoto(photo, button) {
       const response = await fetch(`${origin}/api/locked-photo`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ photo: photo.large, pin: input.value, 'cf-turnstile-response': token }),
+        body: JSON.stringify({ photo: photo.id, pin: input.value, 'cf-turnstile-response': token }),
         signal: controller.signal,
         cache: 'no-store'
       });
@@ -334,15 +334,17 @@ function unlockPhoto(photo, button) {
         if (result.error === 'challenge_failed') return startChallenge('安全验证未通过，请重试');
         throw new Error();
       }
-      if (response.headers.get('content-type') !== 'image/jpeg') throw new Error();
+      const details = await response.json();
+      const image = await fetch(details.imageUrl, { signal: controller.signal, cache: 'no-store' });
+      if (!image.ok || image.headers.get('content-type') !== 'image/jpeg') throw new Error();
       const reader = new FileReader();
       reader.onload = () => {
         if (!dialog.open) return;
         dialog.close();
-        showPhoto([{ ...photo, imageUrl: reader.result }], 0, button);
+        showPhoto([{ ...details, date: normalDate(details.date), locked: true, imageUrl: reader.result }], 0, button);
       };
       reader.onerror = () => startChallenge('照片加载失败，请重试');
-      reader.readAsDataURL(await response.blob());
+      reader.readAsDataURL(await image.blob());
     } catch {
       if (dialog.open) startChallenge('照片加载失败，请重试');
     }

@@ -1,4 +1,5 @@
-import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=20261217-hdr';
+import { loadPhotos, photoButton, resetBadges } from './photo-viewer.js?v=20261224-private';
+import { cityStamp, setupGacha } from './gacha.js?v=20261224';
 
 const timeline = document.querySelector('.timeline');
 let loaded = false;
@@ -57,9 +58,10 @@ async function loadTimeline() {
   statusLine.textContent = '正在翻开相册…';
   try {
     const photos = await loadPhotos();
+    setupGacha(photos);
     const groups = new Map();
     for (const photo of photos) {
-      if (photo.travel === false) continue;
+      if (photo.locked || photo.travel === false) continue;
       const date = photo.date;
       const key = `${date}|${photo.city}`;
       if (!groups.has(key)) groups.set(key, []);
@@ -114,7 +116,7 @@ async function loadTimeline() {
         resetBadges();
         if (closing) return;
         cover.setAttribute('aria-expanded', 'true');
-        panel.querySelector('h3').textContent = displayCity + ' · ' + date.replaceAll('-', '.');
+        panel.querySelector('h3').replaceChildren(cityStamp(city), displayCity + ' · ' + date.replaceAll('-', '.'));
         cover.scrollIntoView({block:'nearest', inline:'nearest'});
         items.forEach((photo, index) => grid.append(photoButton(items, index)));
         const bottom = panel.getBoundingClientRect().bottom;

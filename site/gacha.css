@@ -1,0 +1,148 @@
+#gacha {
+  text-align: center;
+  margin-block: 0 48px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--line);
+}
+#gacha h2 { margin: 0; }
+#gacha [hidden] { display: none; }
+.gacha-stage {
+  display: grid;
+  place-items: center;
+  height: 306px;
+  background: radial-gradient(#b8b09355 1px, transparent 1.3px) center / 15px 15px;
+  mask-image: radial-gradient(ellipse 285px 196px at center, black 77%, transparent);
+}
+.gacha-machine {
+  width: min(100%, 308px);
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  touch-action: manipulation;
+  color: #e7a19a;
+  user-select: none;
+}
+.gacha-machine svg { display: block; width: 100%; }
+.gacha-machine .douni {
+  width: 37%;
+  position: absolute;
+  bottom: 4%;
+  left: 0;
+  transform: rotate(-8deg);
+  filter: saturate(.7);
+}
+.gacha-turn {
+  background: #f6ded6;
+  border: 2px solid #88665a;
+  box-shadow: 0 3px #88665a;
+  color: #684337;
+  font-weight: 600;
+  padding: 8px 16px;
+  min-width: 144px;
+  border-radius: 30px;
+  touch-action: manipulation;
+}
+.gacha-turn:active { transform: translateY(3px); box-shadow: none; }
+.gacha-turn:disabled { cursor: wait; }
+.gacha-status:not(:empty, .sr-only) { margin-top: 10px; }
+.gacha-machine[data-color="mint"] { color: #a7ceba; }
+.gacha-machine[data-color="iris"] { color: #c8bee2; }
+.gacha-machine[data-color="honey"] { color: #efcb88; }
+.gacha-drop {
+  width: 16%;
+  aspect-ratio: 1;
+  position: absolute;
+  left: 52.7%;
+  top: 66%;
+  opacity: 0;
+}
+.gacha-drop::before, .gacha-drop::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 48%;
+  border: 3px solid #78554b;
+  border-radius: 40px 40px 6px 6px;
+  background: currentColor;
+}
+.gacha-drop::after {
+  inset: 48% 0 0;
+  background: #fff9ed;
+  border-radius: 6px 6px 40px 40px;
+}
+.memory-print {
+  display: block;
+  width: min(234px, 82%);
+  padding: 11px 11px 0;
+  background: #fffdf8;
+  border: 1px solid #e0d9c8;
+  box-shadow: 0 5px 12px #705a4021;
+  transform: rotate(-4deg);
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.memory-print::before {
+  content: "";
+  position: absolute;
+  width: 80px;
+  height: 21px;
+  top: -8px;
+  left: 33%;
+  transform: rotate(7deg);
+  background: repeating-linear-gradient(45deg, #d7e1c8de 0 7px, #e6ead8de 7px 14px);
+}
+.memory-print img { display: block; width: 100%; object-fit: cover; pointer-events: none; }
+.print-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  min-height: 63px;
+  font-family: var(--display);
+  color: #755851;
+  font-size: 15px;
+}
+#trip-photos #trip-title { display: flex; align-items: center; gap: 12px; }
+.city-stamp {
+  display: inline-grid;
+  place-content: center;
+  justify-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border: 3px double;
+  outline: 1px dashed;
+  outline-offset: 2px;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  color: #b66154;
+  font: bold 13px/1.2 var(--display);
+  letter-spacing: 0;
+}
+.city-stamp svg { width: 32px; height: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  .drawing .gacha-dial { transform-origin: 120px 198px; animation: turn-dial .65s ease; }
+  .drawing .gacha-body { transform-origin: 50% 90%; animation: rock-machine .24s 3; }
+  .drawing .gacha-balls { animation: jump-balls .34s ease-out 2; }
+  .drawing .douni { animation: push-dial .32s ease-in-out 3; }
+  .drawing .gacha-drop { animation: roll-out 1.05s .65s both; }
+  .drawing .gacha-drop::before { animation: crack-open .35s 1.35s both; }
+  .memory-print { animation: print-photo .48s cubic-bezier(.2,1.45,.4,1); }
+}
+@keyframes turn-dial { to { transform: rotate(360deg); } }
+@keyframes rock-machine {
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+@keyframes jump-balls { 50% { transform: translateY(-18px); } }
+@keyframes push-dial { 50% { transform: translate(12px, -9px) rotate(9deg); } }
+@keyframes roll-out {
+  0% { opacity: 0; transform: scale(.2); }
+  14% { opacity: 1; transform: scale(.7); }
+  39% { transform: translate(-33%, 85%) rotate(-35deg); }
+  65%, 80% { transform: translate(-65%, -105%) scale(2) rotate(0); opacity: 1; }
+  100% { transform: translate(-65%, -80%) scale(2.2); opacity: 0; }
+}
+@keyframes crack-open { to { transform: translate(-40%, -155%) rotate(-42deg); } }
+@keyframes print-photo {
+  from { opacity: 0; transform: translateY(48px) scale(.25) rotate(12deg); }
+}
