@@ -8,20 +8,16 @@ body.editorial-home {
   color: var(--ink);
 }
 body.editorial-home::before { content: none; }
-.editorial-home .journal-head, #main > .page-width {
+#main > .page-width {
   width: min(1280px, calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
 }
-.journal-head, .journal-head nav, .album-heading {
+.album-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.journal-head { padding-block: 24px; }
-.journal-name { font: 650 23px/1.4 var(--body); white-space: nowrap; }
-.journal-name i { font: italic 24px Georgia, serif; }
-.journal-head nav { gap: 8px; }
-.journal-head nav a, .album-heading .book-link {
+.album-heading .book-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -34,7 +30,7 @@ body.editorial-home::before { content: none; }
   font: 400 14px/1.4 var(--body);
   letter-spacing: 0;
 }
-.journal-head nav a:hover, .album-heading .book-link:hover {
+.album-heading .book-link:hover {
   background: #ebe9e0;
   text-decoration: none;
 }
@@ -173,9 +169,6 @@ footer { border-top: 1px solid var(--line); padding-top: 28px; }
 }
 @media (max-width: 840px) {
   body.editorial-home { --gutter: 4.5%; }
-  .journal-name, .journal-name i { font-size: 20px; }
-  .journal-head nav a { padding-inline: 11px; }
-  .journal-head nav a span { display: none; }
   .opening #new-year-heading { font-size: 40px; }
   .opening .countdown-prefix { font-size: 15px; }
   .opening .countdown-unit strong, .opening #new-year-days { font-size: 36px; }
@@ -192,10 +185,6 @@ footer { border-top: 1px solid var(--line); padding-top: 28px; }
 }
 @media (max-width: 640px) {
   body.editorial-home { --gutter: 18px; }
-  .journal-head { padding-block: 18px; flex-wrap: wrap; gap: 12px; }
-  .journal-head nav { gap: 6px; }
-  .journal-head nav a { padding-inline: 8px; font-size: 13px; }
-  .journal-name, .journal-name i { font-size: 18px; }
   #main .opening { padding-top: 34px; }
   .opening #new-year-heading { font-size: 35px; margin-bottom: 26px; }
   .opening .countdown-unit strong, .opening #new-year-days { font-size: 30px; }
@@ -223,14 +212,10 @@ footer { border-top: 1px solid var(--line); padding-top: 28px; }
   .opening .countdown-unit strong, .opening #new-year-days { font-size: 36px; }
 }
 @media (max-width: 440px) {
-  .journal-head { padding-block: 12px; }
-  .journal-head nav { gap: 12px; }
-  .journal-head nav a { background: none; border: 0; padding: 0; min-height: 44px; }
-  #main .opening { padding-top: 28px; }
   .opening #new-year-heading { font-size: 32px; }
 }
 @media (max-height: 710px) and (max-width: 640px) {
-  #main .opening { padding-top: 12px; }
+  #main .opening { padding-top: 26px; }
   .opening #new-year-heading { margin-bottom: 18px; }
 }
 @media (max-height: 710px) and (max-width: 499px) and (orientation: portrait) {
