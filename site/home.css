@@ -88,10 +88,31 @@ body.editorial-home::before { content: none; }
 }
 .opening .countdown-unit + .countdown-unit { border-left: 1px solid #1414132e; }
 .opening .countdown-unit strong, .opening #new-year-days {
-  font: 400 62px/1 Georgia, "Times New Roman", serif;
+  font: 800 62px/1 ui-rounded, system-ui, sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
-  color: inherit;
+  color: #243d43;
   letter-spacing: 0;
+  text-align: center;
+  text-shadow: none;
+  position: relative;
+  width: 100%;
+}
+.opening .countdown-unit canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 .035em .038em #1433444d);
+}
+@media screen {
+  .opening .countdown-unit strong:has(canvas), .opening #new-year-days:has(canvas) {
+    color: transparent;
+    animation: none;
+  }
+}
+@media print {
+  .opening .countdown-unit canvas { display: none; }
 }
 .opening .countdown-unit small { font: 400 15px/1.4 var(--body); color: inherit; }
 #main > section + section { padding-block: 64px; border-top: 1px solid var(--line); }
@@ -118,6 +139,50 @@ body.editorial-home::before { content: none; }
 #days .day-number strong, #days .birthday-row strong { letter-spacing: 0; }
 .love-note { background: var(--paper); }
 footer { border-top: 1px solid var(--line); padding-top: 28px; }
+.wechat-links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+.wechat-links .footer-miniprogram { width: 128px; padding: 8px 0 0; }
+.sticker-trigger {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.sticker-trigger img { object-fit: contain; }
+.sticker-trigger:hover span, #wechat-stickers a { text-decoration: underline; text-underline-offset: 4px; }
+#wechat-stickers {
+  margin: auto;
+  padding: 24px;
+  width: min(292px, 94%);
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 12px 48px #30241f24;
+}
+#wechat-stickers::backdrop { background: #221e1b54; }
+#sticker-title { font-size: 20px; letter-spacing: 0; margin-bottom: 14px; }
+#wechat-stickers img { display: block; margin: auto; max-width: 100%; height: auto; }
+#wechat-stickers p { color: var(--muted); font-size: 13px; margin: 10px 0; }
+.sticker-close {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  background: none;
+  color: inherit;
+  border: 0;
+}
+@supports not selector(:popover-open) {
+  .sticker-trigger, .sticker-close { display: none; }
+  #wechat-stickers { margin-top: 20px; }
+}
 
 #together {
   grid-template-columns: 1fr 1fr minmax(260px, 1fr);
