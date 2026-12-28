@@ -27,10 +27,10 @@
 }
 .gacha-machine svg { display: block; width: 100%; }
 .gacha-machine .douni {
-  width: 37%;
+  width: 39%;
   position: absolute;
-  bottom: 4%;
-  left: 0;
+  bottom: 3%;
+  left: -1%;
   transform: rotate(-8deg);
   filter: saturate(.7);
 }
@@ -95,20 +95,20 @@
 .gacha-machine[data-color="iris"] { color: #c8bee2; }
 .gacha-machine[data-color="honey"] { color: #efcb88; }
 .gacha-drop {
-  width: 16%;
+  width: 13%;
   aspect-ratio: 1;
   position: absolute;
-  left: 52.7%;
-  top: 66%;
+  left: 54.2%;
+  top: 67%;
   opacity: 0;
 }
 .gacha-drop::before, .gacha-drop::after {
   content: "";
   position: absolute;
   inset: 0 0 48%;
-  border: 2px solid #78554b;
+  border: 1.5px solid #70483f;
   border-radius: 40px 40px 6px 6px;
-  background: currentColor;
+  background: radial-gradient(ellipse at 30% 38%, #fff 0 8%, transparent 12%), currentColor;
 }
 .gacha-drop::after {
   inset: 48% 0 0;

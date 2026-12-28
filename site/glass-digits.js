@@ -33,7 +33,7 @@ function drawDigit(text, box) {
   const pixels = glyph.data;
 
   // Estimate the slope of the curved rim from the surrounding glyph coverage.
-  const radius = Math.max(2, Math.round(height * .052));
+  const radius = Math.max(3, Math.round(height * .079));
   function alpha(x, y) {
     if (x < 0 || x >= width || y < 0 || y >= height) return 0;
     return pixels[(y * width + x) * 4 + 3] / 255;
@@ -44,21 +44,34 @@ function drawDigit(text, box) {
       if (!pixels[index + 3]) continue;
       let dx = 0;
       let dy = 0;
+      // Diagonal samples keep the highlights continuous around curved strokes.
       for (let r = 1; r <= radius; r++) {
         dx += alpha(x + r, y) - alpha(x - r, y);
         dy += alpha(x, y + r) - alpha(x, y - r);
+        const step = Math.round(r * Math.SQRT1_2);
+        const diagonal = alpha(x + step, y + step) - alpha(x - step, y - step);
+        const opposite = alpha(x + step, y - step) - alpha(x - step, y + step);
+        dx += (diagonal + opposite) * Math.SQRT1_2;
+        dy += (diagonal - opposite) * Math.SQRT1_2;
       }
-      dx /= radius;
-      dy /= radius;
-      const sx = Math.max(0, Math.min(width - 1, Math.round(x + dx * height * .18)));
-      const sy = Math.max(0, Math.min(height - 1, Math.round(y + dy * height * .18)));
+      dx /= 2 * radius;
+      dy /= 2 * radius;
+      const rim = Math.min(1, Math.hypot(dx, dy));
+      const sx = Math.max(0, Math.min(width - 1, Math.round(x + dx * height * .24)));
+      const sy = Math.max(0, Math.min(height - 1, Math.round(y + dy * height * .24)));
       const sample = (sy * width + sx) * 4;
-      const slope = .54 * dx + .84 * dy;
-      const highlight = Math.pow(Math.min(1, Math.abs(slope)), 3);
-      const light = 52 * slope + 172 * highlight + 30 * (1 - y / height);
+      // A narrow white reflection wraps around the darker refracting edge.
+      const slope = .46 * dx + .89 * dy;
+      const reflection = (rim - .78) / .15;
+      const glint = Math.exp(-reflection * reflection);
+      const light = 22 * slope + glint * (52 + 210 * Math.max(0, slope))
+        + 94 * Math.max(0, -slope) ** 4;
+      const transmission = 1 - .69 * rim;
       for (let channel = 0; channel < 3; channel++) {
-        pixels[index + channel] = background[sample + channel] * .48 + light;
+        const tint = channel === 0 ? -12 : 4;
+        pixels[index + channel] = background[sample + channel] * transmission + light + tint;
       }
+      pixels[index + 3] *= .3 + .7 * rim;
     }
   }
   ctx.putImageData(glyph, 0, 0);

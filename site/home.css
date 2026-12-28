@@ -108,7 +108,7 @@ body.editorial-home::before { content: none; }
   top: 0;
   height: 100%;
   pointer-events: none;
-  filter: drop-shadow(0 .035em .038em #1433444d);
+  filter: drop-shadow(0 .025em .024em #14334445);
 }
 @media screen {
   .opening .countdown-unit strong:has(canvas), .opening #new-year-days:has(canvas) {
@@ -187,7 +187,17 @@ footer { margin-top: var(--card-gap); }
 }
 .wechat-links .footer-miniprogram p { font: inherit; color: inherit; }
 .sticker-trigger img { object-fit: contain; }
-.sticker-trigger:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.sticker-copy strong { font-weight: 600; }
+.sticker-copy small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #467664;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.sticker-trigger:hover small { text-decoration: underline; text-underline-offset: 4px; }
 
 #together {
   padding: 24px 4%;
@@ -260,6 +270,9 @@ footer { margin-top: var(--card-gap); }
   .opening #new-year-heading { font-size: 35px; margin-bottom: 26px; }
   .opening .countdown-unit strong, .opening #new-year-days { font-size: 30px; }
   .wechat-links .footer-miniprogram { flex-direction: column; padding: 14px 4px; gap: 8px; font-size: 12px; }
+  #wechat .icp-footer { padding-top: 32px; }
+  .sticker-copy { text-align: center; font-size: 14px; }
+  .sticker-copy small { font-size: 12px; margin-top: 0; }
   #trip-track { padding-block: 12px; }
   #main #gacha { padding: 10px 2%; }
   #together { padding: 22px 10px; }
