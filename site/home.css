@@ -1,22 +1,93 @@
 body.editorial-home {
-  --paper: #fffefa;
-  --ink: #383e39;
-  --muted: #686e66;
-  --line: #e7e7df;
-  --sage: #506b5e;
-  --rose: #a05558;
+  --paper: #eef4f2;
+  --ink: #263c40;
+  --muted: #536364;
+  --line: #fff9;
+  --glass: #ffffff75;
+  --edge: 1px solid #ffffffc9;
+  --frost: blur(19px) saturate(1.24);
+  --lift: inset 0 1px 2px #fffe, 0 5px 18px #36514e12;
   --gutter: 20px;
-  background: var(--paper);
+  background: var(--paper) url('/assets/paper-light.webp') center / 100% 100% no-repeat;
 }
 body.editorial-home::before { content: none; }
 #main > .page-width {
-  width: min(940px, calc(100% - 2 * var(--gutter)));
+  width: min(980px, calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
 }
-#main > section + section {
-  border-top: 1px solid var(--line);
-  padding-block: 32px;
+#main > section + section { border: none; padding-block: 32px; }
+#main .opening {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  min-height: clamp(350px, 35vw, 584px);
+  width: 100%;
+  padding: 32px max(6%, (100% - 980px) / 2) 40px;
+  gap: 22px;
 }
+.countdown-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.countdown-art img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 55% bottom; }
+.opening #new-year-heading {
+  justify-content: start;
+  font: 600 46px/1.35 var(--display);
+  letter-spacing: 0;
+  margin: 0;
+  text-shadow: 0 1px 8px #fff8;
+}
+.opening .camellia { width: .9em; }
+.opening #new-year-heading span { background: none; }
+.opening .new-year { display: contents; }
+.opening .new-year-copy { padding: 0; }
+.opening .new-year-count {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  font-size: 30px;
+  gap: 10px;
+}
+.opening .countdown-unit, .album-heading .book-link, .opening .new-year .event-link,
+#blessing-button, #days .day-card, .love-note {
+  background: var(--glass);
+  border: var(--edge);
+  box-shadow: var(--lift);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
+.opening .countdown-unit {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  width: 82px;
+  height: 94px;
+  border-radius: 8px;
+}
+.opening .countdown-unit strong, .opening #new-year-days {
+  font: 500 38px/1.12 var(--body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.opening #new-year-days { color: #9c4845; }
+.opening .countdown-unit small { font-size: 14px; color: #465856; }
+.album-heading .book-link, .opening .new-year .event-link {
+  border-radius: 8px;
+  padding: 0 16px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 44px;
+  transition: background .2s;
+}
+.opening .new-year .event-link { margin-top: 24px; }
+.opening .event-link-icon { width: 21px; height: 21px; }
+.album-heading .book-link:hover, .opening .new-year .event-link:hover,
+#blessing-button:hover { background: #fffd; }
 #story #story-heading, #days #days-heading {
   font: 550 22px/1.5 var(--display);
   letter-spacing: 0;
@@ -24,62 +95,33 @@ body.editorial-home::before { content: none; }
   margin: 0;
 }
 .album-heading { display: flex; align-items: center; justify-content: space-between; }
-.album-heading .book-link, .opening .new-year .event-link {
-  background: none;
-  padding: 0;
-  border: 0;
-  color: var(--sage);
-  font-size: 14px;
-  font-weight: 500;
-  min-height: 44px;
-}
-.opening .event-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-#trip-track li::before { opacity: .56; }
-#trip-track h3 { font-size: 14px; letter-spacing: 0; }
-#trip-track time { color: var(--muted); }
-
-#main .opening {
+#main #story, #main #together {
   position: relative;
   isolation: isolate;
-  display: grid;
-  min-height: 404px;
-  padding: 40px 4%;
-  align-content: center;
-  row-gap: 24px;
 }
-.opening #new-year-heading {
-  justify-content: start;
-  font: 600 46px/1.35 var(--display);
-  letter-spacing: 0;
-  margin: 0;
-}
-.opening .camellia { width: .95em; }
-.opening #new-year-heading span { background: none; }
-.opening .new-year { display: contents; }
-.opening .new-year-copy { align-self: start; padding: 0; }
-.countdown-art {
+#main #story { margin-top: -6px; }
+#story::after, #together::after, footer::before {
+  content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 calc((100% - 100vw) / 2);
   z-index: -1;
+  background: var(--glass);
+  border-block: var(--edge);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
   pointer-events: none;
 }
-.countdown-art img {
-  position: absolute;
-  right: 3%;
-  top: 50%;
-  transform: translateY(-50%);
-  width: min(44%, 354px);
-  height: auto;
-}
-.opening .new-year-count { gap: 12px; }
-.opening .countdown-row { gap: 16px; }
-.opening .countdown-unit { gap: 5px; }
-.opening .countdown-prefix, .opening .countdown-unit small { font-size: 17px; }
-.opening .countdown-unit strong { font-variant-numeric: tabular-nums; letter-spacing: 0; }
-.opening #new-year-days { font-size: 68px; color: var(--rose); }
-.opening .countdown-clock strong { font-size: 35px; }
-.opening .new-year .event-link { margin-top: 20px; }
-.opening .event-link-icon { width: 21px; height: 21px; }
+#trip-track li::before { opacity: .72; }
+#trip-track h3 { font-size: 14px; letter-spacing: 0; }
+#trip-track time { color: var(--muted); }
+#main #gacha { padding-block: 6px; }
+#main #gacha h2, #days h3 { letter-spacing: 0; }
+#days .day-card.anniversary-card { background-color: var(--anniversary-glass, #fff5f19e); }
+#days .day-card.birthday-card { background-color: var(--birthday-glass, #f8fffd99); }
+#days .day-number strong, #days .birthday-row strong { letter-spacing: 0; }
+.love-note { background-color: #fffdf7de; }
+footer { isolation: isolate; position: relative; padding-top: 12px; }
+footer::before { inset: 0; }
 
 #together {
   grid-template-columns: 1fr 1fr minmax(260px, 1fr);
@@ -113,8 +155,7 @@ body.editorial-home::before { content: none; }
   justify-self: center;
 }
 #blessing-action[hidden] { display: block; visibility: hidden; }
-#blessing-button { background: #fbf0ee; color: var(--ink); border: none; }
-#blessing-button:hover { background: #f6e5e3; }
+#blessing-button { color: var(--ink); }
 .blessing-recent { width: min(100%, 290px); margin-top: 8px; color: var(--ink); }
 .blessing-recent li span:last-child { color: var(--muted); }
 #days #days-heading { margin-bottom: 18px; }
@@ -123,10 +164,14 @@ body.editorial-home::before { content: none; }
 #douni-companion > .douni { width: 58px; }
 #douni-companion::after { bottom: 60px; }
 
-@media (max-width: 840px) {
-  #main .opening { min-height: 335px; padding: 28px 0; row-gap: 16px; }
+@media (max-width: 980px) {
+  #main .opening { min-height: 314px; padding-block: 28px 44px; row-gap: 16px; }
   .opening #new-year-heading { font-size: 34px; }
-  .countdown-art img { right: 0; width: min(43%, 300px); }
+  .opening .countdown-unit { width: 68px; height: 78px; }
+  .opening .countdown-unit strong, .opening #new-year-days { font-size: 31px; }
+  .opening .new-year .event-link { margin-top: 16px; }
+}
+@media (max-width: 840px) {
   #together {
     grid-template-columns: 1fr 1fr;
     grid-template-areas: "names wishes" "cats wishes";
@@ -136,21 +181,38 @@ body.editorial-home::before { content: none; }
   #together #hero-title { justify-content: center; font-size: 26px; }
   #together .hero-art { width: 190px; }
 }
+@media (max-width: 720px) {
+  #main .opening { min-height: 256px; padding: 18px 4% 32px; gap: 12px; }
+  .opening #new-year-heading { font-size: 28px; }
+  .opening .new-year-count { gap: 6px; }
+  .opening .countdown-unit { width: 57px; height: 66px; gap: 2px; }
+  .opening .countdown-unit strong, .opening #new-year-days { font-size: 26px; }
+  .opening .countdown-unit small { font-size: 12px; }
+  .opening .new-year .event-link { margin-top: 12px; gap: 6px; font-size: 13px; }
+}
+@media (max-width: 640px) and (orientation: portrait), (max-width: 499px) {
+  #main .opening {
+    min-height: clamp(448px, 136vw, 684px);
+    align-content: start;
+    padding: 30px var(--gutter);
+    gap: 16px;
+    text-align: center;
+  }
+  .opening #new-year-heading { justify-content: center; width: 100%; font-size: 32px; }
+  .opening .new-year-count { justify-content: center; gap: 8px; }
+  .opening .countdown-unit { width: min(21%, 76px); height: 74px; }
+  .opening .countdown-unit strong, .opening #new-year-days { font-size: 30px; }
+  .countdown-art img { object-position: center bottom; }
+  .countdown-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#fff9ef70, transparent 35%);
+  }
+}
 @media (max-width: 600px) {
   #main > section + section { padding-block: 24px; }
   #story #story-heading, #days #days-heading { font-size: 19px; }
-  #main .opening { min-height: 0; padding-block: 26px; row-gap: 24px; }
-  .opening #new-year-heading { justify-content: center; font-size: 31px; }
-  .countdown-art { top: 66px; }
-  .countdown-art img { width: min(47%, 194px); }
-  .opening .new-year-copy { min-height: 164px; display: grid; align-content: center; justify-items: start; }
-  .opening #new-year-days { font-size: 41px; }
-  .opening .countdown-clock strong { font-size: 20px; }
-  .opening .countdown-unit { gap: 2px; }
-  .opening .countdown-row { gap: 7px; }
-  .opening .countdown-prefix { font-size: 14px; }
-  .opening .countdown-unit small { font-size: 12px; }
-  .opening .new-year .event-link { margin-top: 8px; gap: 5px; font-size: 13px; }
   #together {
     grid-template-columns: 1fr;
     grid-template-areas: "names" "cats" "wishes";
@@ -164,8 +226,21 @@ body.editorial-home::before { content: none; }
 @media (max-width: 360px) {
   body.editorial-home { --gutter: 16px; }
   .opening #new-year-heading { font-size: 28px; }
-  .opening #new-year-days { font-size: 34px; }
-  .opening .countdown-clock strong { font-size: 16px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.editorial-home { --glass: #f8fbfaee; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body.editorial-home {
+    --glass: #f8fbfa;
+    --anniversary-glass: #fff5f1;
+    --birthday-glass: #f8fffd;
+    --frost: none;
+  }
+  .love-note { background: #fffdf7; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening .countdown-unit strong.is-ticking { animation: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .name-arrows { transition: opacity .2s; }
