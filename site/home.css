@@ -11,7 +11,7 @@ body.editorial-home {
   color: var(--ink);
 }
 body.editorial-home::before { content: none; }
-#main > .page-width, .wechat-links {
+#main > .page-width {
   width: var(--content-width);
   margin-inline: auto;
 }
@@ -242,7 +242,7 @@ footer { margin-top: var(--card-gap); }
 #douni-companion::after { bottom: 60px; }
 
 @media (max-width: 960px) {
-  #wechat .icp-footer { flex-wrap: wrap; padding-inline: 84px; }
+  footer .icp-footer { flex-wrap: wrap; padding-inline: 84px; }
 }
 @media (max-width: 1080px) {
   #main .opening { padding-top: 48px; }
@@ -273,7 +273,7 @@ footer { margin-top: var(--card-gap); }
   .opening #new-year-heading { font-size: 35px; margin-bottom: 26px; }
   .opening .countdown-unit strong, .opening #new-year-days { font-size: 30px; }
   .wechat-links .footer-miniprogram { flex-direction: column; padding: 14px 4px; gap: 8px; font-size: 12px; }
-  #wechat .icp-footer { padding: 20px 76px; }
+  footer .icp-footer { padding: 20px 76px; }
   .sticker-copy { text-align: center; font-size: 14px; }
   .sticker-copy small { font-size: 12px; margin-top: 0; }
   #trip-track { padding-block: 12px; }
