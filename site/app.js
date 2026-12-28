@@ -40,6 +40,22 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   }
 }
 
+const sticker = document.querySelector('.sticker-trigger');
+if (sticker && 'IntersectionObserver' in window) {
+  const companion = byId('douni-companion');
+  const avatar = sticker.querySelector('img');
+  const greet = () => avatar.classList.add('is-greeting');
+  const stickerVisibility = new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1];
+    companion.classList.toggle('near-sticker', entry.isIntersecting);
+    if (entry.intersectionRatio >= .5 && matchMedia('(hover: none)').matches) {
+      if (avatar.complete) greet();
+      else avatar.addEventListener('load', greet, { once: true });
+    }
+  }, { threshold: [0, .5] });
+  stickerVisibility.observe(sticker);
+}
+
 function renderDates() {
   const today = calendarDate();
   if (today === renderedDate) return;
