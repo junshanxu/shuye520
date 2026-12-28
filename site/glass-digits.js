@@ -1,9 +1,9 @@
 const artwork = document.querySelector('.countdown-art img');
 const count = document.querySelector('#new-year-count');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const solid = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)');
 
-function drawDigit(node) {
-  const box = node.getBoundingClientRect();
+function drawDigit(text, box) {
   const scene = artwork.getBoundingClientRect();
   if (!box.width || !box.height || !scene.width || !artwork.naturalWidth) return;
 
@@ -26,7 +26,6 @@ function drawDigit(node) {
   ctx.clearRect(0, 0, width, height);
   ctx.font = '800 ' + height + 'px ui-rounded, system-ui, sans-serif';
   ctx.textAlign = 'center';
-  const text = node.textContent;
   const metrics = ctx.measureText(text);
   const baseline = (height + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
   ctx.fillText(text, width / 2, baseline, width * .91);
@@ -63,21 +62,56 @@ function drawDigit(node) {
     }
   }
   ctx.putImageData(glyph, 0, 0);
-  node.append(canvas);
+  return canvas;
+}
+
+function renderWheels(node, previous) {
+  const box = node.getBoundingClientRect();
+  const value = node.textContent;
+  const width = Math.min(box.height * .69, box.width * .94 / value.length);
+  const start = (box.width - width * value.length) / 2;
+  const wheels = document.createDocumentFragment();
+  for (let i = 0; i < value.length; i++) {
+    const offset = start + i * width;
+    const old = previous[i];
+    if (old?.dataset.digit === value[i]) {
+      old.className = '';
+      wheels.append(old);
+      continue;
+    }
+    const digit = drawDigit(value[i], {
+      left: box.left + offset, top: box.top, width, height: box.height,
+    });
+    if (!digit) return;
+    digit.dataset.digit = value[i];
+    digit.style.left = offset + 'px';
+    digit.style.width = width + 'px';
+    if (old && !reducedMotion.matches) {
+      const delay = (value.length - 1 - i) * 55 + 'ms';
+      old.style.animationDelay = digit.style.animationDelay = delay;
+      old.className = 'rolling-out';
+      digit.className = 'rolling-in';
+      old.addEventListener('animationend', () => old.remove(), { once: true });
+      digit.addEventListener('animationend', () => digit.classList.remove('rolling-in'), { once: true });
+      wheels.append(old);
+    }
+    wheels.append(digit);
+  }
+  node.append(wheels);
 }
 
 function setupGlass() {
   const digits = [...count.querySelectorAll('strong')];
-  const redraw = node => {
-    node.querySelector('canvas')?.remove();
+  const redraw = (node, previous = []) => {
+    node.querySelectorAll('canvas').forEach(canvas => canvas.remove());
     if (solid.matches || document.hidden || !artwork.complete) return;
     try {
-      drawDigit(node);
+      renderWheels(node, previous);
     } catch {
       // Text stays visible when the browser restricts canvas readback.
     }
   };
-  const refresh = () => digits.forEach(redraw);
+  const refresh = () => digits.forEach(node => redraw(node));
   const resize = new ResizeObserver(refresh);
   resize.observe(artwork);
   resize.observe(count);
@@ -91,7 +125,10 @@ function setupGlass() {
       return;
     }
     for (const record of records) {
-      if (record.addedNodes[0]?.nodeType === Node.TEXT_NODE) redraw(record.target);
+      if (record.addedNodes[0]?.nodeType !== Node.TEXT_NODE) continue;
+      // The timer replaces textContent, detaching the previous wheels with it.
+      const previous = [...record.removedNodes].filter(node => node.matches?.('canvas:not(.rolling-out)'));
+      redraw(record.target, previous.length === record.target.textContent.length ? previous : []);
     }
   });
   changes.observe(count, { childList: true, subtree: true });

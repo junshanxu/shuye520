@@ -1,5 +1,8 @@
 body.editorial-home {
-  --paper: #faf9f5;
+  --paper: #f6f7f8;
+  --card-radius: 8px;
+  --card-gap: 20px;
+  --content-width: min(1280px, calc(100% - 2 * var(--gutter)));
   --ink: #141413;
   --muted: #605f59;
   --line: #e1dfd6;
@@ -8,8 +11,8 @@ body.editorial-home {
   color: var(--ink);
 }
 body.editorial-home::before { content: none; }
-#main > .page-width {
-  width: min(1280px, calc(100% - 2 * var(--gutter)));
+#main > .page-width, .wechat-links {
+  width: var(--content-width);
   margin-inline: auto;
 }
 .album-heading {
@@ -23,15 +26,15 @@ body.editorial-home::before { content: none; }
   justify-content: center;
   min-height: 34px;
   padding-inline: 16px;
-  background: #f5f4ee;
-  border: 1px solid #e9e7de;
-  border-radius: 999px;
+  background: white;
+  border: 0;
+  border-radius: var(--card-radius);
   color: var(--ink);
   font: 400 14px/1.4 var(--body);
   letter-spacing: 0;
 }
 .album-heading .book-link:hover {
-  background: #ebe9e0;
+  background: #e9ecef;
   text-decoration: none;
 }
 #main .opening { padding-top: 64px; }
@@ -51,7 +54,7 @@ body.editorial-home::before { content: none; }
   align-items: center;
   aspect-ratio: 2.88;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--card-radius);
   background: #e5ede8;
 }
 .countdown-art { position: absolute; inset: 0; }
@@ -71,7 +74,7 @@ body.editorial-home::before { content: none; }
   text-align: center;
   margin-left: 5%;
   width: 38%;
-  gap: 22px 0;
+  gap: 22px 2.4%;
   color: var(--ink);
   font: 500 28px/1.3 var(--display);
 }
@@ -83,10 +86,13 @@ body.editorial-home::before { content: none; }
 .opening .countdown-unit {
   display: grid;
   justify-items: center;
-  width: 25%;
-  gap: 12px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding-block: 12px;
+  border-radius: var(--card-radius);
+  background: #ffffffa6;
+  gap: 8px;
 }
-.opening .countdown-unit + .countdown-unit { border-left: 1px solid #1414132e; }
 .opening .countdown-unit strong, .opening #new-year-days {
   font: 800 62px/1 ui-rounded, system-ui, sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
@@ -99,8 +105,7 @@ body.editorial-home::before { content: none; }
 }
 .opening .countdown-unit canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
   height: 100%;
   pointer-events: none;
   filter: drop-shadow(0 .035em .038em #1433444d);
@@ -108,15 +113,48 @@ body.editorial-home::before { content: none; }
 @media screen {
   .opening .countdown-unit strong:has(canvas), .opening #new-year-days:has(canvas) {
     color: transparent;
+    overflow: hidden;
     animation: none;
   }
+}
+.opening canvas.rolling-out { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .opening canvas.rolling-out {
+    display: block;
+    animation: wheel-out .39s cubic-bezier(.36, 0, .22, 1) both;
+  }
+  .opening canvas.rolling-in {
+    animation: wheel-in .39s cubic-bezier(.36, 0, .22, 1) both;
+  }
+}
+@keyframes wheel-out {
+  0% { transform: perspective(4em) translateY(0) rotateX(0); }
+  75%, 100% { transform: perspective(4em) translateY(82%) rotateX(-68deg); opacity: .25; }
+}
+@keyframes wheel-in {
+  0% { transform: perspective(4em) translateY(-82%) rotateX(68deg); opacity: .25; }
+  75% { transform: perspective(4em) translateY(4%) rotateX(-3deg); opacity: 1; }
+  100% { transform: perspective(4em) translateY(0) rotateX(0); }
 }
 @media print {
   .opening .countdown-unit canvas { display: none; }
 }
 .opening .countdown-unit small { font: 400 15px/1.4 var(--body); color: inherit; }
-#main > section + section { padding-block: 64px; border-top: 1px solid var(--line); }
-#main #story { border-top: 0; }
+#main > section + section { margin-top: var(--card-gap); }
+#main #story, #main #days {
+  margin-top: calc(2 * var(--card-gap));
+  padding: 0;
+  border: 0;
+}
+#trip-track, #trip-photos, #gacha, #together, #days .day-card, .wechat-links .footer-miniprogram {
+  background: white;
+  border-radius: var(--card-radius);
+  border: 0;
+  box-shadow: none;
+}
+#trip-track { padding-block: 20px; margin: 0; }
+#trip-photos { padding: var(--card-gap); margin-top: var(--card-gap); }
+#story .timeline-details { padding-top: 0; }
 #story #story-heading, #days #days-heading {
   font: 550 30px/1.4 var(--display);
   letter-spacing: 0;
@@ -124,67 +162,35 @@ body.editorial-home::before { content: none; }
   background: none;
   margin: 0;
 }
-.album-heading { margin-bottom: 22px; }
+.album-heading { margin-bottom: 16px; }
 #trip-track li::before { opacity: .72; }
 #trip-track h3 { font-size: 14px; letter-spacing: 0; }
 #trip-track time { color: var(--muted); }
-#main #gacha { padding-block: 22px; }
+#main #gacha { padding: 16px 3%; }
 #main #gacha h2, #days h3 { letter-spacing: 0; }
-#days .day-card {
-  background: transparent;
-  box-shadow: none;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
+#days .countdown-grid { gap: var(--card-gap); }
+#days .birthday-row + .birthday-row { border-top: 0; }
 #days .day-number strong, #days .birthday-row strong { letter-spacing: 0; }
 .love-note { background: var(--paper); }
-footer { border-top: 1px solid var(--line); padding-top: 28px; }
+footer { margin-top: var(--card-gap); }
 .wechat-links {
-  display: flex;
-  justify-content: center;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--card-gap);
 }
-.wechat-links .footer-miniprogram { width: 128px; padding: 8px 0 0; }
-.sticker-trigger {
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 12px;
-}
-.sticker-trigger img { object-fit: contain; }
-.sticker-trigger:hover span, #wechat-stickers a { text-decoration: underline; text-underline-offset: 4px; }
-#wechat-stickers {
-  margin: auto;
-  padding: 24px;
-  width: min(292px, 94%);
-  text-align: center;
+.wechat-links .footer-miniprogram {
+  flex-direction: row;
+  gap: 20px;
+  padding: 24px 32px;
   color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: 0 12px 48px #30241f24;
+  font-size: 16px;
 }
-#wechat-stickers::backdrop { background: #221e1b54; }
-#sticker-title { font-size: 20px; letter-spacing: 0; margin-bottom: 14px; }
-#wechat-stickers img { display: block; margin: auto; max-width: 100%; height: auto; }
-#wechat-stickers p { color: var(--muted); font-size: 13px; margin: 10px 0; }
-.sticker-close {
-  position: absolute;
-  right: 4px;
-  top: 4px;
-  width: 44px;
-  height: 44px;
-  font-size: 24px;
-  background: none;
-  color: inherit;
-  border: 0;
-}
-@supports not selector(:popover-open) {
-  .sticker-trigger, .sticker-close { display: none; }
-  #wechat-stickers { margin-top: 20px; }
-}
+.wechat-links .footer-miniprogram p { font: inherit; color: inherit; }
+.sticker-trigger img { object-fit: contain; }
+.sticker-trigger:hover span { text-decoration: underline; text-underline-offset: 4px; }
 
 #together {
+  padding: 24px 4%;
   grid-template-columns: 1fr 1fr minmax(260px, 1fr);
   grid-template-areas: "names cats wishes";
   gap: 24px;
@@ -219,7 +225,7 @@ footer { border-top: 1px solid var(--line); padding-top: 28px; }
 #blessing-button { color: var(--ink); }
 .blessing-recent { width: min(100%, 290px); margin-top: 8px; color: var(--ink); }
 .blessing-recent li span:last-child { color: var(--muted); }
-#days #days-heading { margin-bottom: 18px; }
+#days #days-heading { margin-bottom: 16px; }
 .icp-footer, .icp-footer a, .footer-beian-placeholder { color: var(--muted); }
 #douni-companion { width: 60px; height: 60px; }
 #douni-companion > .douni { width: 58px; }
@@ -229,16 +235,16 @@ footer { border-top: 1px solid var(--line); padding-top: 28px; }
   #main .opening { padding-top: 48px; }
   .opening #new-year-heading { font-size: 46px; margin-bottom: 36px; }
   .opening .countdown-unit strong, .opening #new-year-days { font-size: 46px; }
-  .opening .new-year-count { gap: 16px 0; }
-  .opening .countdown-unit { gap: 6px; }
+  .opening .new-year-count { row-gap: 16px; }
+  .opening .countdown-unit { gap: 6px; padding-block: 8px; }
 }
 @media (max-width: 840px) {
-  body.editorial-home { --gutter: 4.5%; }
+  body.editorial-home { --gutter: 4.5%; --card-gap: 16px; }
   .opening #new-year-heading { font-size: 40px; }
   .opening .countdown-prefix { font-size: 15px; }
   .opening .countdown-unit strong, .opening #new-year-days { font-size: 36px; }
   .opening .countdown-unit small { font-size: 13px; }
-  #main > section + section { padding-block: 48px; }
+  .wechat-links .footer-miniprogram { padding: 18px; gap: 12px; font-size: 14px; }
   #together {
     grid-template-columns: 1fr 1fr;
     grid-template-areas: "names wishes" "cats wishes";
@@ -249,11 +255,14 @@ footer { border-top: 1px solid var(--line); padding-top: 28px; }
   #together .hero-art { width: 190px; }
 }
 @media (max-width: 640px) {
-  body.editorial-home { --gutter: 18px; }
+  body.editorial-home { --gutter: 16px; --card-gap: 12px; }
   #main .opening { padding-top: 34px; }
   .opening #new-year-heading { font-size: 35px; margin-bottom: 26px; }
   .opening .countdown-unit strong, .opening #new-year-days { font-size: 30px; }
-  #main > section + section { padding-block: 36px; }
+  .wechat-links .footer-miniprogram { flex-direction: column; padding: 14px 4px; gap: 8px; font-size: 12px; }
+  #trip-track { padding-block: 12px; }
+  #main #gacha { padding: 10px 2%; }
+  #together { padding: 22px 10px; }
   #story #story-heading, #days #days-heading { font-size: 23px; }
   .album-heading { margin-bottom: 12px; }
   #together {
@@ -271,7 +280,7 @@ footer { border-top: 1px solid var(--line); padding-top: 28px; }
   .opening .new-year-count {
     margin: 8% auto 0;
     width: min(86%, 360px);
-    gap: 10px 0;
+    row-gap: 10px;
     text-shadow: 0 1px 6px #faf9f5;
   }
   .opening .countdown-unit strong, .opening #new-year-days { font-size: 36px; }
@@ -290,7 +299,6 @@ footer { border-top: 1px solid var(--line); padding-top: 28px; }
 @media (min-width: 1081px) and (max-height: 800px) {
   #main .opening { padding-top: 36px; }
   .opening #new-year-heading { margin-bottom: 32px; }
-  #main #story { padding-top: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .opening .countdown-unit strong.is-ticking { animation: none; }
