@@ -198,6 +198,19 @@ footer { margin-top: var(--card-gap); }
   margin-top: 3px;
 }
 .sticker-trigger:hover small { text-decoration: underline; text-underline-offset: 4px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sticker-trigger:hover img {
+    transform-origin: 50% 78%;
+    animation: xiaoye-shake .72s ease-in-out;
+  }
+}
+@keyframes xiaoye-shake {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(-10deg); }
+  36% { transform: rotate(9deg); }
+  58% { transform: rotate(-6deg); }
+  79% { transform: rotate(4deg); }
+}
 
 #together {
   padding: 24px 4%;
